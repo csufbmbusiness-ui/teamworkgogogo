@@ -69,6 +69,17 @@
         linear-gradient(160deg, #f0fdf4 0%, #e6f9ee 50%, #dcfce7 100%);
       background-attachment: fixed;
     }
+    /* 主題背景圖騰：葉子、紅蘿蔔、循環箭頭、餐具、嫩芽、餐盤 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%2315803d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(20 22) rotate(-18 22 22)'%3E%3Cpath d='M4 40C4 18 18 4 40 4C40 26 26 40 4 40Z'/%3E%3Cpath d='M4 40L28 16'/%3E%3C/g%3E%3Cg transform='translate(150 18) rotate(30 15 30)'%3E%3Cpath d='M15 10L4 56L26 10Z'/%3E%3Cpath d='M15 10C10 2 6 2 4 0M15 10C15 2 15 0 15 -4M15 10C20 2 24 2 26 0'/%3E%3Cpath d='M8 26H13M10 38H15'/%3E%3C/g%3E%3Cg transform='translate(92 96)'%3E%3Cpath d='M30 6A24 24 0 0 1 52 22'/%3E%3Cpath d='M46 22H53V15'/%3E%3Cpath d='M50 38A24 24 0 0 1 22 54'/%3E%3Cpath d='M26 47L21 54L28 58'/%3E%3Cpath d='M10 44A24 24 0 0 1 14 14'/%3E%3Cpath d='M8 15L15 13L16 20'/%3E%3C/g%3E%3Cg transform='translate(208 120) rotate(15)'%3E%3Cpath d='M8 0V18M3 0V10Q3 18 8 18Q13 18 13 10V0M8 18V56'/%3E%3C/g%3E%3Cg transform='translate(24 150) rotate(-10)'%3E%3Cellipse cx='10' cy='12' rx='8' ry='12'/%3E%3Cpath d='M10 24V58'/%3E%3C/g%3E%3Cg transform='translate(170 196)'%3E%3Cpath d='M20 40V18'/%3E%3Cpath d='M20 24C20 12 10 6 2 8C2 18 10 24 20 24Z'/%3E%3Cpath d='M20 20C20 10 28 4 38 6C38 16 30 20 20 20Z'/%3E%3Cpath d='M8 40H32'/%3E%3C/g%3E%3Cg transform='translate(70 214)'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3C/g%3E%3Cg transform='translate(118 26)' stroke-width='1.6'%3E%3Ccircle cx='6' cy='6' r='2'/%3E%3Ccircle cx='22' cy='14' r='1.5'/%3E%3C/g%3E%3Cg transform='translate(226 236)' stroke-width='1.6'%3E%3Ccircle cx='4' cy='4' r='2'/%3E%3C/g%3E%3Cg transform='translate(10 104)' stroke-width='1.6'%3E%3Ccircle cx='4' cy='4' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 260px 260px;
+      opacity: 0.09;
+    }
     .glass-card {
       background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(12px);
