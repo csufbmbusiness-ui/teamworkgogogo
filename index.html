@@ -485,6 +485,122 @@
       </div>
     </div>
 
+    <!-- =====================================================================
+         ONE-WEEK ZERO-WASTE MEAL PLANNER（一週零浪費菜單規劃）
+         功能參考 clawic/skills 的 meal-planner 技能（MIT License）改寫為純前端版本
+         ===================================================================== -->
+    <section id="mealPlannerSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-5" aria-labelledby="mealPlannerTitle">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 id="mealPlannerTitle" class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600"></i>
+            一週零浪費菜單規劃
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">先填好家中現有的食材和到期日，系統會優先安排快過期的食材，再幫你整理出購物清單和預算。</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="mpBtnGenerate" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> 產生菜單推薦
+          </button>
+          <button id="mpBtnClearPlan" class="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition">
+            清空菜單
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- 左欄：用餐設定 + 現有食材 -->
+        <div class="space-y-4">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="users" class="w-4 h-4 text-brand-600"></i> 用餐設定
+            </h3>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] font-medium text-slate-600">
+                用餐人數
+                <input id="mpServings" type="number" min="1" max="20" step="1" value="2" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              </label>
+              <label class="text-[11px] font-medium text-slate-600">
+                每週買菜預算 (NT$)
+                <input id="mpBudget" type="number" min="0" step="50" value="1200" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              </label>
+            </div>
+            <label class="block text-[11px] font-medium text-slate-600">
+              飲食方式
+              <select id="mpDiet" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+                <option value="any">不限（葷食）</option>
+                <option value="pescatarian">海鮮素（不吃肉，可吃魚蝦蛋奶）</option>
+                <option value="ovolacto">蛋奶素</option>
+                <option value="vegan">全素（不含蛋奶）</option>
+              </select>
+            </label>
+            <fieldset>
+              <legend class="text-[11px] font-medium text-slate-600 mb-1">過敏或不吃的食物</legend>
+              <div id="mpAllergyChips" class="flex flex-wrap gap-1.5"></div>
+            </fieldset>
+            <label class="block text-[11px] font-medium text-slate-600">
+              其他不吃的食材（用逗號分隔）
+              <input id="mpExclude" type="text" maxlength="80" placeholder="例：香菜, 茄子" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+            </label>
+            <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 flex gap-1.5">
+              <i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+              <span>過敏篩選只比對菜色的主要食材，醬油（含小麥、黃豆）、咖哩塊等調味料的成分請再自行確認。</span>
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="refrigerator" class="w-4 h-4 text-brand-600"></i> 家中現有食材
+              </h3>
+              <span id="mpPantryCount" class="text-[11px] text-slate-500">0 項</span>
+            </div>
+            <form id="mpPantryForm" class="grid grid-cols-5 gap-2">
+              <input id="mpPantryName" type="text" required maxlength="30" placeholder="食材名稱，例：高麗菜" aria-label="食材名稱" class="col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              <input id="mpPantryExpiry" type="date" aria-label="到期日" class="col-span-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs">
+              <button type="submit" class="col-span-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">加入食材</button>
+            </form>
+            <div class="flex flex-wrap gap-2">
+              <button id="mpBtnImportLogs" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition flex items-center gap-1">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 從惜食存摺匯入
+              </button>
+              <button id="mpBtnSamplePantry" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition">
+                載入示範食材
+              </button>
+            </div>
+            <ul id="mpPantryList" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></ul>
+          </div>
+        </div>
+
+        <!-- 右欄：菜單 + 購物清單 -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="cooking-pot" class="w-4 h-4 text-brand-600"></i> 本週菜單
+              </h3>
+              <span id="mpPlanMeta" class="text-[11px] text-slate-500"></span>
+            </div>
+            <div id="mpPlanGrid" class="space-y-2"></div>
+            <div id="mpPrepTips" class="hidden mt-3 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-[11px] text-emerald-900 leading-relaxed"></div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shopping-cart" class="w-4 h-4 text-brand-600"></i> 購物清單
+              </h3>
+              <button id="mpBtnCopyList" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition flex items-center gap-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製清單
+              </button>
+            </div>
+            <div id="mpBudgetBox"></div>
+            <div id="mpShoppingList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Educational Footer Cards: Zero Waste Kitchen Philosophy -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
       <div class="p-4 rounded-xl bg-white border border-slate-200 flex gap-3 items-start">
@@ -1983,6 +2099,720 @@
         toast.classList.add('translate-y-20', 'opacity-0');
       }, 3000);
     }
+  
+    /* =====================================================================
+       ONE-WEEK ZERO-WASTE MEAL PLANNER（一週零浪費菜單規劃）
+       規劃邏輯參考 clawic/skills 的 meal-planner 技能（MIT License, © Ivan G. Davila）
+       全部在瀏覽器內計算，資料存在 localStorage，不需要後端或 API。
+       ===================================================================== */
+    const MP_STORAGE_KEY = 'zerowaste_meal_planner';
+    const MP_SLOTS = ['午餐', '晚餐'];
+    const MP_CATS = {
+      veg: { label: '蔬菜水果', icon: '🥬' },
+      protein: { label: '肉品海鮮', icon: '🍗' },
+      eggsoy: { label: '蛋、豆製品、乳品', icon: '🥚' },
+      staple: { label: '米麵主食', icon: '🍚' },
+      dry: { label: '乾貨調味', icon: '🧂' }
+    };
+    const MP_ALLERGENS = [
+      { key: 'fish', label: '魚類' },
+      { key: 'shellfish', label: '蝦蟹貝類' },
+      { key: 'egg', label: '蛋' },
+      { key: 'dairy', label: '乳製品' },
+      { key: 'peanut', label: '花生堅果' },
+      { key: 'gluten', label: '麩質（小麥）' },
+      { key: 'soy', label: '黃豆製品' },
+      { key: 'beef', label: '牛肉' },
+      { key: 'pork', label: '豬肉' }
+    ];
+    // 每道菜的份量與價格都是「1 人份」；p = 估計價格 (NT$)；a = 現有食材比對用的別名
+    const MP_RECIPES = [
+      { id: 'tomato-egg', name: '番茄炒蛋＋白飯', time: 15, tags: ['egg'], ing: [
+        { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
+        { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'scrap-noodle', name: '蔬菜皮高湯湯麵', time: 40, batch: true, scrap: true, tags: ['gluten'], ing: [
+        { n: '蔬菜邊角料', c: 'veg', q: 150, u: 'g', p: 0, a: ['邊角', '菜皮', '蔬菜皮', '切邊', '剩菜', '果皮'] },
+        { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }, { n: '青江菜', c: 'veg', q: 80, u: 'g', p: 8, a: ['小白菜', '青菜'] }] },
+      { id: 'stem-egg', name: '菜梗炒蛋＋白飯', time: 15, scrap: true, tags: ['egg'], ing: [
+        { n: '菜梗', c: 'veg', q: 100, u: 'g', p: 0, a: ['梗', '菜莖'] }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
+        { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'chicken-congee', name: '雞骨高湯鹹粥', time: 60, batch: true, scrap: true, tags: ['chicken'], ing: [
+        { n: '雞骨架', c: 'protein', q: 150, u: 'g', p: 15, a: ['雞骨', '雞架'] }, { n: '白米', c: 'staple', q: 60, u: 'g', p: 4, a: ['糙米'] },
+        { n: '紅蘿蔔', c: 'veg', q: 40, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
+      { id: 'cabbage-pork', name: '高麗菜炒肉絲＋白飯', time: 20, tags: ['pork'], ing: [
+        { n: '高麗菜', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '豬肉絲', c: 'protein', q: 80, u: 'g', p: 24, a: ['豬肉'] },
+        { n: '紅蘿蔔', c: 'veg', q: 30, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'mapo-tofu', name: '麻婆豆腐＋白飯', time: 20, tags: ['pork', 'soy'], ing: [
+        { n: '板豆腐', c: 'eggsoy', q: 150, u: 'g', p: 12, a: ['豆腐'] }, { n: '豬絞肉', c: 'protein', q: 60, u: 'g', p: 18, a: ['絞肉'] },
+        { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }, { n: '豆瓣醬', c: 'dry', q: 15, u: 'g', p: 3 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'veg-curry', name: '蔬菜咖哩飯', time: 35, batch: true, tags: ['gluten'], ing: [
+        { n: '馬鈴薯', c: 'veg', q: 100, u: 'g', p: 8 }, { n: '紅蘿蔔', c: 'veg', q: 60, u: 'g', p: 5, a: ['胡蘿蔔'] },
+        { n: '洋蔥', c: 'veg', q: 60, u: 'g', p: 5 }, { n: '咖哩塊', c: 'dry', q: 25, u: 'g', p: 10, a: ['咖哩'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'chicken-curry', name: '雞肉咖哩飯', time: 40, batch: true, tags: ['chicken', 'gluten'], ing: [
+        { n: '去骨雞腿肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['雞腿', '雞肉'] }, { n: '馬鈴薯', c: 'veg', q: 80, u: 'g', p: 6 },
+        { n: '紅蘿蔔', c: 'veg', q: 50, u: 'g', p: 4, a: ['胡蘿蔔'] }, { n: '洋蔥', c: 'veg', q: 60, u: 'g', p: 5 },
+        { n: '咖哩塊', c: 'dry', q: 25, u: 'g', p: 10, a: ['咖哩'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'leftover-rice', name: '剩飯什錦炒飯', time: 15, scrap: true, tags: ['egg'], ing: [
+        { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
+        { n: '冷凍三色豆', c: 'veg', q: 50, u: 'g', p: 6, a: ['三色豆', '玉米', '青豆'] }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
+      { id: 'salmon', name: '香煎鮭魚佐花椰菜', time: 20, tags: ['fish'], ing: [
+        { n: '鮭魚', c: 'protein', q: 120, u: 'g', p: 60, a: ['鮭'] }, { n: '綠花椰菜', c: 'veg', q: 100, u: 'g', p: 12, a: ['花椰菜', '青花菜'] },
+        { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'broccoli-soup', name: '花椰菜梗濃湯＋吐司', time: 30, scrap: true, tags: ['dairy', 'gluten'], ing: [
+        { n: '花椰菜梗', c: 'veg', q: 150, u: 'g', p: 0, a: ['花椰菜', '青花菜', '梗'] }, { n: '馬鈴薯', c: 'veg', q: 80, u: 'g', p: 6 },
+        { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '牛奶', c: 'eggsoy', q: 150, u: 'ml', p: 9, a: ['鮮奶'] }, { n: '吐司', c: 'staple', q: 2, u: '片', p: 8 }] },
+      { id: 'three-cup-mushroom', name: '三杯杏鮑菇＋白飯', time: 20, tags: [], ing: [
+        { n: '杏鮑菇', c: 'veg', q: 150, u: 'g', p: 18, a: ['菇'] }, { n: '九層塔', c: 'veg', q: 10, u: 'g', p: 3 },
+        { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'beef-noodle', name: '番茄牛肉麵', time: 90, batch: true, tags: ['beef', 'gluten'], ing: [
+        { n: '牛腱', c: 'protein', q: 120, u: 'g', p: 60, a: ['牛肉'] }, { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 },
+        { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }] },
+      { id: 'braised-pork', name: '滷肉飯＋燙地瓜葉', time: 60, batch: true, tags: ['pork'], ing: [
+        { n: '豬絞肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['絞肉', '五花'] }, { n: '紅蔥頭', c: 'veg', q: 10, u: 'g', p: 3 },
+        { n: '地瓜葉', c: 'veg', q: 100, u: 'g', p: 8, a: ['青菜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'shrimp-egg', name: '蝦仁炒蛋＋白飯', time: 15, tags: ['shellfish', 'egg'], ing: [
+        { n: '蝦仁', c: 'protein', q: 80, u: 'g', p: 35, a: ['蝦'] }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
+        { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'water-spinach-egg', name: '蒜炒空心菜＋荷包蛋飯', time: 15, tags: ['egg'], ing: [
+        { n: '空心菜', c: 'veg', q: 150, u: 'g', p: 12, a: ['青菜'] }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
+        { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'soymilk-pot', name: '豆漿蔬菜鍋', time: 25, tags: ['soy'], ing: [
+        { n: '無糖豆漿', c: 'eggsoy', q: 300, u: 'ml', p: 15, a: ['豆漿'] }, { n: '大白菜', c: 'veg', q: 150, u: 'g', p: 10, a: ['白菜'] },
+        { n: '板豆腐', c: 'eggsoy', q: 100, u: 'g', p: 8, a: ['豆腐'] }, { n: '金針菇', c: 'veg', q: 50, u: 'g', p: 8, a: ['菇'] }] },
+      { id: 'banana-pancake', name: '熟香蕉燕麥鬆餅', time: 20, scrap: true, tags: ['egg', 'dairy', 'gluten'], ing: [
+        { n: '熟透香蕉', c: 'veg', q: 1, u: '根', p: 8, a: ['香蕉'] }, { n: '燕麥片', c: 'staple', q: 50, u: 'g', p: 6, a: ['燕麥'] },
+        { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '牛奶', c: 'eggsoy', q: 50, u: 'ml', p: 3, a: ['鮮奶'] }] },
+      { id: 'carrot-kinpira', name: '紅蘿蔔皮金平牛蒡＋白飯', time: 20, scrap: true, tags: [], ing: [
+        { n: '紅蘿蔔', c: 'veg', q: 120, u: 'g', p: 8, a: ['胡蘿蔔', '蘿蔔皮'] }, { n: '牛蒡', c: 'veg', q: 80, u: 'g', p: 10 },
+        { n: '白芝麻', c: 'dry', q: 5, u: 'g', p: 2, a: ['芝麻'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'oyakodon', name: '親子丼（雞肉洋蔥蓋飯）', time: 20, tags: ['chicken', 'egg'], ing: [
+        { n: '去骨雞腿肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['雞腿', '雞肉'] }, { n: '洋蔥', c: 'veg', q: 80, u: 'g', p: 6 },
+        { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'mackerel-radish', name: '鯖魚燉白蘿蔔＋白飯', time: 30, tags: ['fish'], ing: [
+        { n: '鯖魚', c: 'protein', q: 100, u: 'g', p: 35 }, { n: '白蘿蔔', c: 'veg', q: 150, u: 'g', p: 8, a: ['蘿蔔'] },
+        { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'radish-leaf-tofu', name: '蘿蔔葉炒豆干＋白飯', time: 15, scrap: true, tags: ['soy'], ing: [
+        { n: '蘿蔔葉', c: 'veg', q: 100, u: 'g', p: 0, a: ['菜葉'] }, { n: '豆干', c: 'eggsoy', q: 80, u: 'g', p: 10 },
+        { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'pumpkin-vermicelli', name: '南瓜炒米粉', time: 25, tags: [], ing: [
+        { n: '南瓜', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '米粉', c: 'staple', q: 60, u: 'g', p: 8 },
+        { n: '乾香菇', c: 'dry', q: 10, u: 'g', p: 6, a: ['香菇'] }, { n: '高麗菜', c: 'veg', q: 80, u: 'g', p: 6 }] },
+      { id: 'veg-eggroll', name: '高麗菜蔬菜蛋餅', time: 15, tags: ['egg', 'gluten'], ing: [
+        { n: '蛋餅皮', c: 'staple', q: 2, u: '張', p: 12 }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
+        { n: '高麗菜', c: 'veg', q: 60, u: 'g', p: 5 }, { n: '紅蘿蔔', c: 'veg', q: 20, u: 'g', p: 2, a: ['胡蘿蔔'] }] },
+      { id: 'pepper-beef', name: '青椒炒牛肉＋白飯', time: 20, tags: ['beef'], ing: [
+        { n: '牛肉片', c: 'protein', q: 100, u: 'g', p: 45, a: ['牛肉'] }, { n: '青椒', c: 'veg', q: 100, u: 'g', p: 10, a: ['甜椒'] },
+        { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'chicken-cucumber', name: '涼拌雞絲小黃瓜＋白飯', time: 25, tags: ['chicken'], ing: [
+        { n: '雞胸肉', c: 'protein', q: 100, u: 'g', p: 22, a: ['雞肉'] }, { n: '小黃瓜', c: 'veg', q: 120, u: 'g', p: 10, a: ['黃瓜'] },
+        { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'eggplant-tofu', name: '塔香茄子豆腐＋白飯', time: 20, tags: ['soy'], ing: [
+        { n: '茄子', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '板豆腐', c: 'eggsoy', q: 100, u: 'g', p: 8, a: ['豆腐'] },
+        { n: '九層塔', c: 'veg', q: 10, u: 'g', p: 3 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'sesame-noodle', name: '花生醬涼麵', time: 15, tags: ['gluten', 'peanut', 'egg'], ing: [
+        { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }, { n: '小黃瓜', c: 'veg', q: 80, u: 'g', p: 6, a: ['黃瓜'] },
+        { n: '紅蘿蔔', c: 'veg', q: 30, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '花生醬', c: 'dry', q: 20, u: 'g', p: 6 }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }] },
+      { id: 'clam-loofah', name: '蛤蜊絲瓜＋白飯', time: 15, tags: ['shellfish'], ing: [
+        { n: '蛤蜊', c: 'protein', q: 150, u: 'g', p: 35 }, { n: '絲瓜', c: 'veg', q: 200, u: 'g', p: 20 },
+        { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'veg-gratin', name: '起司焗烤剩餘蔬菜', time: 30, scrap: true, tags: ['dairy'], ing: [
+        { n: '剩餘蔬菜', c: 'veg', q: 200, u: 'g', p: 0, a: ['剩菜', '邊角', '蔬菜'] }, { n: '馬鈴薯', c: 'veg', q: 100, u: 'g', p: 8 },
+        { n: '起司絲', c: 'eggsoy', q: 40, u: 'g', p: 15, a: ['起司', '乳酪'] }] }
+,
+      { id: 'tomato-tofu-noodle', name: '番茄豆腐湯麵', time: 20, tags: ['soy', 'gluten'], ing: [
+        { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 }, { n: '板豆腐', c: 'eggsoy', q: 100, u: 'g', p: 8, a: ['豆腐'] },
+        { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }, { n: '青江菜', c: 'veg', q: 80, u: 'g', p: 8, a: ['小白菜', '青菜'] }] },
+      { id: 'cabbage-rice', name: '香菇高麗菜飯', time: 30, batch: true, tags: [], ing: [
+        { n: '高麗菜', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '乾香菇', c: 'dry', q: 10, u: 'g', p: 6, a: ['香菇'] },
+        { n: '紅蘿蔔', c: 'veg', q: 40, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'veg-udon', name: '什錦蔬菜炒烏龍麵', time: 15, tags: ['gluten'], ing: [
+        { n: '烏龍麵', c: 'staple', q: 1, u: '包', p: 15 }, { n: '高麗菜', c: 'veg', q: 100, u: 'g', p: 8 },
+        { n: '紅蘿蔔', c: 'veg', q: 30, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }] },
+      { id: 'edamame-rice', name: '毛豆玉米剩飯炒飯', time: 15, scrap: true, tags: ['soy'], ing: [
+        { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '毛豆', c: 'eggsoy', q: 60, u: 'g', p: 8 },
+        { n: '玉米粒', c: 'veg', q: 50, u: 'g', p: 6, a: ['玉米'] }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
+      { id: 'sweet-potato-congee', name: '地瓜糙米粥＋燙青菜', time: 40, batch: true, tags: [], ing: [
+        { n: '地瓜', c: 'veg', q: 120, u: 'g', p: 8, a: ['番薯'] }, { n: '糙米', c: 'staple', q: 60, u: 'g', p: 5 },
+        { n: '地瓜葉', c: 'veg', q: 100, u: 'g', p: 8, a: ['青菜'] }] }
+    ];
+    const MP_MEAT_TAGS = ['chicken', 'pork', 'beef'];
+    const MP_SEAFOOD_TAGS = ['fish', 'shellfish'];
+
+    let mpState = mpLoad();
+
+    function mpDefaultState() {
+      return {
+        prefs: { servings: 2, budget: 1200, diet: 'any', allergies: [], exclude: '' },
+        pantry: [],
+        plan: null,      // { start: 'YYYY-MM-DD', meals: [{ day, slot, recipeId, uses: [] }] }
+        checked: []
+      };
+    }
+
+    function mpLoad() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(MP_STORAGE_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return mpDefaultState();
+        const base = mpDefaultState();
+        return {
+          prefs: Object.assign(base.prefs, raw.prefs || {}),
+          pantry: Array.isArray(raw.pantry) ? raw.pantry : [],
+          plan: raw.plan && Array.isArray(raw.plan.meals) ? raw.plan : null,
+          checked: Array.isArray(raw.checked) ? raw.checked : []
+        };
+      } catch (e) {
+        console.warn('無法讀取菜單規劃資料:', e);
+        return mpDefaultState();
+      }
+    }
+
+    function mpSave() {
+      try {
+        localStorage.setItem(MP_STORAGE_KEY, JSON.stringify(mpState));
+      } catch (e) {
+        console.warn('無法儲存菜單規劃資料:', e);
+      }
+    }
+
+    function mpEsc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function mpToday() {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function mpDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function mpAddDays(dateKey, n) {
+      const d = new Date(`${dateKey}T00:00:00`);
+      d.setDate(d.getDate() + n);
+      return d;
+    }
+
+    // 距離到期還有幾天（相對於 fromKey 那天）；沒有到期日回傳 null
+    function mpDaysLeft(expiry, fromKey) {
+      if (!expiry) return null;
+      const from = fromKey ? new Date(`${fromKey}T00:00:00`) : mpToday();
+      const days = Math.round((new Date(`${expiry}T00:00:00`) - from) / 86400000);
+      return Number.isNaN(days) ? null : days;
+    }
+
+    function mpIngMatches(ing, pantryName) {
+      const p = String(pantryName || '').trim();
+      if (!p) return false;
+      const names = [ing.n, ...(ing.a || [])];
+      return names.some(n => p.includes(n) || (p.length >= 2 && n.includes(p)));
+    }
+
+    function mpAllowedRecipes() {
+      const { diet, allergies, exclude } = mpState.prefs;
+      const excludeWords = String(exclude || '').split(/[,，、\s]+/).map(w => w.trim()).filter(Boolean);
+      return MP_RECIPES.filter(r => {
+        if (diet !== 'any' && r.tags.some(t => MP_MEAT_TAGS.includes(t))) return false;
+        if ((diet === 'ovolacto' || diet === 'vegan') && r.tags.some(t => MP_SEAFOOD_TAGS.includes(t))) return false;
+        if (diet === 'vegan' && r.tags.some(t => t === 'egg' || t === 'dairy')) return false;
+        if (allergies.some(a => r.tags.includes(a))) return false;
+        if (excludeWords.some(w => r.name.includes(w) || r.ing.some(i => i.n.includes(w) || (i.a || []).includes(w)))) return false;
+        return true;
+      });
+    }
+
+    function mpUrgencyWeight(daysLeftAtMeal) {
+      if (daysLeftAtMeal === null) return 1;      // 沒填到期日：一般權重
+      if (daysLeftAtMeal < 0) return 0;           // 那天之前就過期了，不能排
+      if (daysLeftAtMeal <= 1) return 6;
+      if (daysLeftAtMeal <= 3) return 4;
+      if (daysLeftAtMeal <= 6) return 2;
+      return 1;
+    }
+
+    function mpRecipeCost(recipe) {
+      return recipe.ing.reduce((sum, i) => sum + i.p, 0) * mpState.prefs.servings;
+    }
+
+    // 為某一餐挑菜：分數 = 用掉快過期食材的加分 + 一點隨機 − 重複/超預算的扣分
+    function mpPickRecipe(dayIndex, pool, chosenIds, usage, prevRecipe, avoidId) {
+      const start = mpState.plan.start;
+      const mealKey = mpDateKey(mpAddDays(start, dayIndex));
+      const budget = Number(mpState.prefs.budget) || 0;
+      const perMealTarget = budget > 0 ? budget / (7 * MP_SLOTS.length) : null;
+      let best = null;
+
+      pool.forEach(r => {
+        if (r.id === avoidId) return;
+        let score = Math.random() * 1.5;
+        const uses = [];
+        mpState.pantry.forEach(item => {
+          if (!r.ing.some(i => mpIngMatches(i, item.name))) return;
+          const w = mpUrgencyWeight(mpDaysLeft(item.expiry, mealKey));
+          if (w === 0) return;
+          const used = usage[item.id] || 0;
+          score += (w * 3) / (1 + used * 1.5);
+          uses.push(item.id);
+        });
+        if (r.scrap && uses.length) score += 2;
+        score -= 100 * (chosenIds.get(r.id) || 0);   // 已經排過的菜，次數越多扣越多
+        if (prevRecipe && prevRecipe.id === r.id) score -= 50; // 避免連續兩餐同一道
+        if (prevRecipe) {
+          const prevProteins = prevRecipe.tags.filter(t => [...MP_MEAT_TAGS, ...MP_SEAFOOD_TAGS].includes(t));
+          if (prevProteins.some(t => r.tags.includes(t))) score -= 2;
+        }
+        if (perMealTarget) {
+          const cost = mpRecipeCost(r);
+          if (cost > perMealTarget) score -= ((cost - perMealTarget) / perMealTarget) * 3;
+        }
+        if (!best || score > best.score) best = { recipe: r, score, uses };
+      });
+      return best;
+    }
+
+    function mpGeneratePlan() {
+      mpReadPrefsFromForm();
+      const pool = mpAllowedRecipes();
+      if (pool.length === 0) {
+        showToast('目前的飲食限制下找不到可用的菜色，請放寬一些設定');
+        return;
+      }
+      playSound('beep');
+      mpState.plan = { start: mpDateKey(mpToday()), meals: [] };
+      mpState.checked = [];
+      const chosenIds = new Map();
+      const usage = {};
+      let prev = null;
+      for (let day = 0; day < 7; day++) {
+        MP_SLOTS.forEach((slot, s) => {
+          const pick = mpPickRecipe(day, pool, chosenIds, usage, prev, null);
+          chosenIds.set(pick.recipe.id, (chosenIds.get(pick.recipe.id) || 0) + 1);
+          pick.uses.forEach(id => { usage[id] = (usage[id] || 0) + 1; });
+          mpState.plan.meals.push({ day, slot: s, recipeId: pick.recipe.id, uses: pick.uses });
+          prev = pick.recipe;
+        });
+      }
+      mpSave();
+      mpRenderAll();
+      playSound('success');
+      showToast('🍽️ 本週菜單已產生，快過期的食材已優先排進前幾天');
+    }
+
+    function mpSwapMeal(index) {
+      if (!mpState.plan) return;
+      const pool = mpAllowedRecipes();
+      const meal = mpState.plan.meals[index];
+      if (!meal || pool.length < 2) {
+        showToast('可替換的菜色不夠，請放寬飲食設定');
+        return;
+      }
+      const chosenIds = new Map();
+      mpState.plan.meals.forEach((m, i) => { if (i !== index) chosenIds.set(m.recipeId, (chosenIds.get(m.recipeId) || 0) + 1); });
+      // 前後相鄰的那餐多扣一次分，避免同一天午晚餐吃一樣的
+      [index - 1, index + 1].forEach(i => {
+        const n = mpState.plan.meals[i];
+        if (n) chosenIds.set(n.recipeId, (chosenIds.get(n.recipeId) || 0) + 1);
+      });
+      const usage = {};
+      mpState.plan.meals.forEach((m, i) => { if (i !== index) m.uses.forEach(id => { usage[id] = (usage[id] || 0) + 1; }); });
+      const prevMeal = mpState.plan.meals[index - 1];
+      const prev = prevMeal ? MP_RECIPES.find(r => r.id === prevMeal.recipeId) : null;
+      const pick = mpPickRecipe(meal.day, pool, chosenIds, usage, prev, meal.recipeId);
+      if (!pick) return;
+      mpState.plan.meals[index] = { day: meal.day, slot: meal.slot, recipeId: pick.recipe.id, uses: pick.uses };
+      mpSave();
+      mpRenderAll();
+      playSound('beep');
+    }
+
+    function mpReadPrefsFromForm() {
+      const servings = parseInt(document.getElementById('mpServings').value, 10);
+      const budget = parseFloat(document.getElementById('mpBudget').value);
+      mpState.prefs.servings = Number.isFinite(servings) && servings > 0 ? Math.min(servings, 20) : 2;
+      mpState.prefs.budget = Number.isFinite(budget) && budget >= 0 ? budget : 0;
+      mpState.prefs.diet = document.getElementById('mpDiet').value;
+      mpState.prefs.exclude = document.getElementById('mpExclude').value.trim();
+      mpState.prefs.allergies = [...document.querySelectorAll('#mpAllergyChips input:checked')].map(el => el.value);
+    }
+
+    function mpWritePrefsToForm() {
+      document.getElementById('mpServings').value = mpState.prefs.servings;
+      document.getElementById('mpBudget').value = mpState.prefs.budget;
+      document.getElementById('mpDiet').value = mpState.prefs.diet;
+      document.getElementById('mpExclude').value = mpState.prefs.exclude;
+      const box = document.getElementById('mpAllergyChips');
+      box.innerHTML = MP_ALLERGENS.map(a => `
+        <label class="cursor-pointer">
+          <input type="checkbox" value="${a.key}" class="peer sr-only" ${mpState.prefs.allergies.includes(a.key) ? 'checked' : ''}>
+          <span class="inline-block text-[11px] px-2.5 py-1 rounded-full border border-slate-200 bg-slate-50 text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-300 peer-checked:text-rose-700 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 transition">${mpEsc(a.label)}</span>
+        </label>`).join('');
+    }
+
+    function mpOnPrefsChanged() {
+      mpReadPrefsFromForm();
+      mpSave();
+      mpRenderPlan();
+      mpRenderShopping();
+    }
+
+    /* ---------- 現有食材 ---------- */
+    function mpAddPantryItem(name, expiry) {
+      const clean = String(name || '').trim().slice(0, 30);
+      if (!clean) return false;
+      if (mpState.pantry.some(p => p.name === clean)) return false;
+      mpState.pantry.push({ id: newEntryId(), name: clean, expiry: expiry || '' });
+      return true;
+    }
+
+    function mpRenderPantry() {
+      const list = document.getElementById('mpPantryList');
+      document.getElementById('mpPantryCount').textContent = `${mpState.pantry.length} 項`;
+      if (mpState.pantry.length === 0) {
+        list.innerHTML = '<li class="text-[11px] text-slate-500 text-center py-3">還沒有食材。可以手動加入，或從惜食存摺匯入。</li>';
+        return;
+      }
+      const sorted = [...mpState.pantry].sort((a, b) => {
+        const da = mpDaysLeft(a.expiry), db = mpDaysLeft(b.expiry);
+        return (da === null ? 999 : da) - (db === null ? 999 : db);
+      });
+      list.innerHTML = sorted.map(item => {
+        const d = mpDaysLeft(item.expiry);
+        let badge = '<span class="text-slate-400">未填到期日</span>';
+        if (d !== null) {
+          if (d < 0) badge = `<span class="text-rose-600 font-semibold">已過期 ${-d} 天，請確認是否還能吃</span>`;
+          else if (d === 0) badge = '<span class="text-amber-600 font-semibold">今天到期</span>';
+          else badge = `<span class="${d <= 2 ? 'text-amber-600 font-semibold' : 'text-emerald-600'}">還有 ${d} 天</span>`;
+        }
+        return `
+          <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 truncate">${mpEsc(item.name)}</div>
+              <div class="text-[11px]">${badge}</div>
+            </div>
+            <button data-mp-remove="${mpEsc(item.id)}" aria-label="移除 ${mpEsc(item.name)}" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </li>`;
+      }).join('');
+    }
+
+    function mpImportFromLogs() {
+      const candidates = (typeof logs !== 'undefined' ? logs : []).filter(l => l && l.title);
+      let added = 0;
+      candidates.forEach(l => {
+        const d = mpDaysLeft(l.expiry);
+        if (d !== null && d < 0) return;   // 已過期的不匯入
+        if (mpAddPantryItem(l.title, l.expiry)) added++;
+      });
+      if (added === 0) {
+        showToast(candidates.length ? '存摺裡的品項都已經在清單中（或已過期）' : '惜食存摺目前沒有紀錄可以匯入');
+        return;
+      }
+      mpSave();
+      mpRenderPantry();
+      lucide.createIcons();
+      playSound('success');
+      showToast(`已從惜食存摺匯入 ${added} 項食材`);
+    }
+
+    function mpLoadSamplePantry() {
+      const base = mpDateKey(mpToday());
+      const sample = [['番茄', 1], ['隔夜白飯', 1], ['熟透香蕉', 1], ['高麗菜', 2], ['雞骨架', 3], ['板豆腐', 4], ['紅蘿蔔', 6], ['蔬菜邊角料', 2]];
+      let added = 0;
+      sample.forEach(([name, days]) => { if (mpAddPantryItem(name, mpDateKey(mpAddDays(base, days)))) added++; });
+      mpSave();
+      mpRenderPantry();
+      lucide.createIcons();
+      showToast(added ? `已載入 ${added} 項示範食材，可以按「產生菜單推薦」試試看` : '示範食材已經在清單中了');
+    }
+
+    /* ---------- 菜單 ---------- */
+    function mpRenderPlan() {
+      const grid = document.getElementById('mpPlanGrid');
+      const meta = document.getElementById('mpPlanMeta');
+      const tips = document.getElementById('mpPrepTips');
+      if (!mpState.plan) {
+        meta.textContent = '';
+        tips.classList.add('hidden');
+        grid.innerHTML = `
+          <div class="text-center py-8 border-2 border-dashed border-slate-200 rounded-xl">
+            <p class="text-sm font-semibold text-slate-700">還沒有本週菜單</p>
+            <p class="text-xs text-slate-500 mt-1">填好左邊的設定和現有食材，再按「產生菜單推薦」。</p>
+          </div>`;
+        return;
+      }
+      const start = mpState.plan.start;
+      const weekdays = '日一二三四五六';
+      const servings = mpState.prefs.servings;
+      const pantryById = Object.fromEntries(mpState.pantry.map(p => [p.id, p]));
+      const allowed = new Set(mpAllowedRecipes().map(r => r.id));
+      const startDate = new Date(`${start}T00:00:00`);
+      meta.textContent = `${startDate.getMonth() + 1}/${startDate.getDate()} 起 7 天 · ${servings} 人份`;
+
+      let html = '';
+      for (let day = 0; day < 7; day++) {
+        const d = mpAddDays(start, day);
+        const label = `週${weekdays[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+        const cells = MP_SLOTS.map((slotName, s) => {
+          const index = mpState.plan.meals.findIndex(m => m.day === day && m.slot === s);
+          const meal = mpState.plan.meals[index];
+          const r = meal && MP_RECIPES.find(x => x.id === meal.recipeId);
+          if (!r) return '<div class="flex-1"></div>';
+          const mealKey = mpDateKey(d);
+          const useChips = meal.uses.map(id => pantryById[id]).filter(Boolean).map(p => {
+            const left = mpDaysLeft(p.expiry, mealKey);
+            const urgent = left !== null && left <= 1;
+            return `<span class="text-[10px] px-1.5 py-0.5 rounded ${urgent ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">用掉 ${mpEsc(p.name)}</span>`;
+          }).join('');
+          const warn = allowed.has(r.id) ? '' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">不符合目前的飲食設定，建議換一道</span>';
+          return `
+            <div class="flex-1 min-w-0 rounded-xl border ${allowed.has(r.id) ? 'border-slate-200 bg-slate-50' : 'border-rose-300 bg-rose-50'} p-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-semibold text-slate-400">${slotName}</div>
+                  <div class="text-xs font-bold text-slate-800">${mpEsc(r.name)}${r.scrap ? ' <span title="零浪費料理">♻️</span>' : ''}</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">約 ${r.time} 分鐘 · 估 NT$ ${Math.round(mpRecipeCost(r))}${r.batch ? ' · 可一次多煮' : ''}</div>
+                </div>
+                <button data-mp-swap="${index}" aria-label="把${label}${slotName}換一道菜" title="換一道" class="p-1 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-white shrink-0">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              ${useChips || warn ? `<div class="flex flex-wrap gap-1 mt-1.5">${warn}${useChips}</div>` : ''}
+            </div>`;
+        }).join('');
+        html += `
+          <div class="flex flex-col sm:flex-row gap-2 sm:items-stretch">
+            <div class="sm:w-20 shrink-0 text-xs font-bold text-slate-700 sm:pt-2.5">${label}</div>
+            <div class="flex-1 flex flex-col sm:flex-row gap-2">${cells}</div>
+          </div>`;
+      }
+      grid.innerHTML = html;
+
+      // 備料建議（batch cooking）
+      const recipes = mpState.plan.meals.map(m => MP_RECIPES.find(r => r.id === m.recipeId)).filter(Boolean);
+      const batchNames = [...new Set(recipes.filter(r => r.batch).map(r => r.name))];
+      const ingCount = {};
+      recipes.forEach(r => r.ing.forEach(i => { if (i.c === 'veg') ingCount[i.n] = (ingCount[i.n] || 0) + 1; }));
+      const repeated = Object.entries(ingCount).filter(([, c]) => c >= 3).map(([n]) => n);
+      const usedPantry = new Set(mpState.plan.meals.flatMap(m => m.uses));
+      const unused = mpState.pantry.filter(p => !usedPantry.has(p.id) && (mpDaysLeft(p.expiry) ?? 0) >= 0);
+      const lines = [];
+      if (batchNames.length) lines.push(`🍲 <b>週末先煮起來：</b>${batchNames.map(mpEsc).join('、')}，可以一次多煮一些，分裝冷藏 3–4 天。`);
+      if (repeated.length) lines.push(`🔪 <b>一次洗切分裝：</b>${repeated.map(mpEsc).join('、')} 這週會用到 3 次以上，買回來先處理好比較省時間。`);
+      if (unused.length) lines.push(`🧊 <b>這週菜單沒用到：</b>${unused.map(p => mpEsc(p.name)).join('、')}，可以考慮冷凍保存，或按「換一道」找能用上它的菜。`);
+      tips.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
+      tips.classList.toggle('hidden', lines.length === 0);
+    }
+
+    /* ---------- 購物清單 ---------- */
+    function mpBuildShopping() {
+      if (!mpState.plan) return [];
+      const servings = mpState.prefs.servings;
+      const map = new Map();
+      mpState.plan.meals.forEach(m => {
+        const r = MP_RECIPES.find(x => x.id === m.recipeId);
+        if (!r) return;
+        r.ing.forEach(i => {
+          const key = `${i.n}|${i.u}`;
+          const have = mpState.pantry.some(p => mpIngMatches(i, p.name) && (mpDaysLeft(p.expiry) ?? 0) >= 0);
+          const entry = map.get(key) || { name: i.n, unit: i.u, cat: i.c, qty: 0, cost: 0, have };
+          entry.qty += i.q * servings;
+          entry.cost += i.p * servings;
+          entry.have = entry.have || have;
+          map.set(key, entry);
+        });
+      });
+      return [...map.values()].filter(e => e.cost > 0); // 成本 0 的是料理過程本來就會產生的邊角料，不必採買
+    }
+
+    function mpFormatQty(qty, unit) {
+      if (unit === 'g' && qty >= 1000) return `${(qty / 1000).toFixed(1)} kg`;
+      if (unit === 'ml' && qty >= 1000) return `${(qty / 1000).toFixed(1)} L`;
+      if (unit === 'g' || unit === 'ml') return `${Math.ceil(qty / 10) * 10} ${unit}`;
+      return `${Math.ceil(qty)} ${unit}`;
+    }
+
+    function mpRenderShopping() {
+      const box = document.getElementById('mpShoppingList');
+      const budgetBox = document.getElementById('mpBudgetBox');
+      const items = mpBuildShopping();
+      if (!mpState.plan) {
+        box.innerHTML = '<p class="text-xs text-slate-500 sm:col-span-2">產生菜單後，這裡會自動列出要買的東西。</p>';
+        budgetBox.innerHTML = '';
+        return;
+      }
+      const toBuy = items.filter(i => !i.have);
+      const total = Math.round(toBuy.reduce((s, i) => s + i.cost, 0));
+      const budget = Number(mpState.prefs.budget) || 0;
+      if (budget > 0) {
+        const pct = Math.min(100, Math.round((total / budget) * 100));
+        const over = total > budget;
+        budgetBox.innerHTML = `
+          <div class="rounded-xl ${over ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-100'} border p-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold ${over ? 'text-rose-700' : 'text-emerald-800'}"><i data-lucide="wallet" class="w-3.5 h-3.5 inline -mt-0.5"></i> 估計花費 NT$ ${total}</span>
+              <span class="text-slate-500">預算 NT$ ${Math.round(budget)}</span>
+            </div>
+            <div class="mt-2 h-2 rounded-full bg-white overflow-hidden" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="預算使用比例">
+              <div class="h-full ${over ? 'bg-rose-500' : 'bg-brand-500'}" style="width:${pct}%"></div>
+            </div>
+            <p class="text-[11px] mt-1.5 ${over ? 'text-rose-700' : 'text-emerald-700'}">${over
+              ? `超出預算 NT$ ${total - Math.round(budget)}。可以把比較貴的菜（如鮭魚、牛肉）按「換一道」，或重新產生菜單。`
+              : `還剩 NT$ ${Math.round(budget) - total}。價格是一般市場行情的粗估，實際以購買時為準。`}</p>
+          </div>`;
+      } else {
+        budgetBox.innerHTML = `<p class="text-xs text-slate-600">估計花費 NT$ ${total}（未設定預算）</p>`;
+      }
+
+      if (items.length === 0) {
+        box.innerHTML = '<p class="text-xs text-slate-500 sm:col-span-2">這週不需要額外採買。</p>';
+        return;
+      }
+      const checked = new Set(mpState.checked);
+      box.innerHTML = Object.entries(MP_CATS).map(([cat, meta]) => {
+        const rows = items.filter(i => i.cat === cat).sort((a, b) => a.have - b.have);
+        if (!rows.length) return '';
+        return `
+          <div class="rounded-xl border border-slate-200 p-3">
+            <h4 class="text-xs font-bold text-slate-700 mb-2">${meta.icon} ${meta.label}</h4>
+            <ul class="space-y-1">
+              ${rows.map(i => {
+                const key = `${i.name}|${i.unit}`;
+                if (i.have) {
+                  return `<li class="text-[11px] text-slate-400 flex justify-between gap-2"><span>✓ ${mpEsc(i.name)}（家中已有，請確認份量夠用）</span><span>${mpFormatQty(i.qty, i.unit)}</span></li>`;
+                }
+                const isChecked = checked.has(key);
+                return `
+                  <li>
+                    <label class="flex items-center justify-between gap-2 text-xs cursor-pointer ${isChecked ? 'text-slate-400 line-through' : 'text-slate-700'}">
+                      <span class="flex items-center gap-2">
+                        <input type="checkbox" data-mp-check="${mpEsc(key)}" ${isChecked ? 'checked' : ''} class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                        ${mpEsc(i.name)}
+                      </span>
+                      <span class="text-[11px] text-slate-500 shrink-0">${mpFormatQty(i.qty, i.unit)} · NT$ ${Math.round(i.cost)}</span>
+                    </label>
+                  </li>`;
+              }).join('')}
+            </ul>
+          </div>`;
+      }).join('');
+    }
+
+    function mpCopyShoppingList() {
+      const items = mpBuildShopping().filter(i => !i.have);
+      if (!items.length) {
+        showToast('目前沒有需要採買的項目');
+        return;
+      }
+      const lines = ['🛒 本週購物清單'];
+      Object.entries(MP_CATS).forEach(([cat, meta]) => {
+        const rows = items.filter(i => i.cat === cat);
+        if (!rows.length) return;
+        lines.push('', `${meta.icon} ${meta.label}`);
+        rows.forEach(i => lines.push(`- ${i.name} ${mpFormatQty(i.qty, i.unit)}`));
+      });
+      const text = lines.join('\n');
+      const done = () => { playSound('success'); showToast('已複製購物清單，可以貼到 LINE 或備忘錄'); };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => mpFallbackCopy(text, done));
+      } else {
+        mpFallbackCopy(text, done);
+      }
+    }
+
+    function mpFallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        done();
+      } catch (e) {
+        showToast('瀏覽器不允許自動複製，請手動選取清單');
+      }
+      ta.remove();
+    }
+
+    function mpRenderAll() {
+      mpRenderPantry();
+      mpRenderPlan();
+      mpRenderShopping();
+      lucide.createIcons();
+    }
+
+    function mpInit() {
+      if (!document.getElementById('mealPlannerSection')) return;
+      mpWritePrefsToForm();
+      mpRenderAll();
+
+      ['mpServings', 'mpBudget', 'mpDiet', 'mpExclude'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => { mpOnPrefsChanged(); lucide.createIcons(); });
+      });
+      document.getElementById('mpAllergyChips').addEventListener('change', () => { mpOnPrefsChanged(); lucide.createIcons(); });
+
+      document.getElementById('mpPantryForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const nameEl = document.getElementById('mpPantryName');
+        const expEl = document.getElementById('mpPantryExpiry');
+        if (!mpAddPantryItem(nameEl.value, expEl.value)) {
+          showToast(nameEl.value.trim() ? '這個食材已經在清單裡了' : '請輸入食材名稱');
+          return;
+        }
+        nameEl.value = '';
+        expEl.value = '';
+        mpSave();
+        mpRenderPantry();
+        mpRenderShopping();
+        lucide.createIcons();
+        playSound('beep');
+        nameEl.focus();
+      });
+
+      document.getElementById('mpPantryList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-mp-remove]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-mp-remove');
+        mpState.pantry = mpState.pantry.filter(p => p.id !== id);
+        mpSave();
+        mpRenderAll();
+      });
+
+      document.getElementById('mpPlanGrid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-mp-swap]');
+        if (btn) mpSwapMeal(parseInt(btn.getAttribute('data-mp-swap'), 10));
+      });
+
+      document.getElementById('mpShoppingList').addEventListener('change', e => {
+        const key = e.target.getAttribute && e.target.getAttribute('data-mp-check');
+        if (!key) return;
+        const set = new Set(mpState.checked);
+        if (e.target.checked) set.add(key); else set.delete(key);
+        mpState.checked = [...set];
+        mpSave();
+        mpRenderShopping();
+        lucide.createIcons();
+      });
+
+      document.getElementById('mpBtnGenerate').addEventListener('click', mpGeneratePlan);
+      document.getElementById('mpBtnClearPlan').addEventListener('click', () => {
+        if (!mpState.plan) return;
+        if (!confirm('確定要清空本週菜單嗎？（現有食材和設定會保留）')) return;
+        mpState.plan = null;
+        mpState.checked = [];
+        mpSave();
+        mpRenderAll();
+      });
+      document.getElementById('mpBtnImportLogs').addEventListener('click', mpImportFromLogs);
+      document.getElementById('mpBtnSamplePantry').addEventListener('click', mpLoadSamplePantry);
+      document.getElementById('mpBtnCopyList').addEventListener('click', mpCopyShoppingList);
+    }
+
+    window.addEventListener('DOMContentLoaded', mpInit);
   </script>
 </body>
 </html>
