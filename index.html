@@ -672,13 +672,13 @@
             <i data-lucide="leaf" class="w-5 h-5 text-brand-600"></i>
             零浪費廚房教練
           </h2>
-          <p class="text-xs text-slate-500 mt-1">依你的家庭狀況產出「最大勝利、採買習慣、保存指南、邊角料/剩菜、每週 10 分鐘檢查」（內容對齊 plan-zero-waste-kitchen SKILL）。</p>
+          <p class="text-xs text-slate-500 mt-1">依你的學生小組狀況產出「最大勝利、採買習慣、保存指南、邊角料/剩菜、每週 10 分鐘檢查」（內容對齊 plan-zero-waste-kitchen SKILL）。</p>
         </div>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
           <label class="block text-[11px] font-medium text-slate-600">
-            家庭狀況（必填）
+            學生小組狀況（必填）
             <textarea id="zwHousehold" rows="3" placeholder="例：2 人住套房，每週逛超市 1 次，平日下班煮，冰箱小、無冷凍櫃" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
           </label>
           <label class="block text-[11px] font-medium text-slate-600">
@@ -720,7 +720,7 @@
         <div>
           <h4 class="text-xs font-bold text-slate-800">食材分類冷凍儲備</h4>
           <p class="text-[11px] text-slate-500 mt-1 leading-normal">
-            常備「熬湯邊角料密封袋」於冷凍庫，每週累積至一鍋即可熬製週末家庭黃金高湯。
+            常備「熬湯邊角料密封袋」於冷凍庫，每週累積至一鍋即可熬製週末學生小組黃金高湯。
           </p>
         </div>
       </div>
@@ -3124,7 +3124,7 @@
       document.getElementById('zwBtnCopy').addEventListener('click', async () => {
         const h = hEl.value.trim();
         const cw = cEl.value.trim();
-        if (!h) { showToast('請先填寫家庭狀況'); return; }
+        if (!h) { showToast('請先填寫學生小組狀況'); return; }
         const text = zwBuildPlan(h, cw);
         try {
           await navigator.clipboard.writeText(text);
