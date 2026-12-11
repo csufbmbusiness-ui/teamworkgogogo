@@ -195,6 +195,45 @@
           </button>
         </div>
       </div>
+
+      <!-- Text Chat / Recipe Request -->
+      <div class="mt-4 rounded-xl border border-brand-200 bg-white/80 p-4">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4 text-brand-600"></i>
+              用文字說明需求
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">可直接輸入食材、料理或飲食限制，不需要先拍照。</p>
+          </div>
+          <button id="chatClearBtn" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition">
+            清除對話
+          </button>
+        </div>
+
+        <div id="recipeChatMessages" class="max-h-64 overflow-y-auto space-y-2 mb-3 rounded-lg bg-slate-50/80 border border-slate-100 p-3" aria-live="polite">
+          <div class="flex justify-start">
+            <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3 py-2 text-xs text-slate-600">
+              嗨！你可以直接說：「冰箱有番茄、雞蛋和麵條」、「推薦義大利義大利麵」或「如何善用蔬菜皮」。
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button type="button" data-chat-prompt="冰箱有番茄、雞蛋和麵條，推薦一道食譜" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">現有食材食譜</button>
+          <button type="button" data-chat-prompt="教我做義大利義大利麵" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">義大利料理</button>
+          <button type="button" data-chat-prompt="如何善用蔬菜皮和切邊" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">善用蔬菜邊角料</button>
+        </div>
+
+        <form id="recipeChatForm" class="flex items-end gap-2">
+          <label for="recipeChatInput" class="sr-only">輸入食譜需求</label>
+          <textarea id="recipeChatInput" rows="2" maxlength="500" placeholder="例如：今天想吃義大利料理，手邊只有番茄、洋蔥和義大利麵..." class="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
+          <button id="recipeChatSubmit" type="submit" class="h-11 px-4 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            送出
+          </button>
+        </form>
+      </div>
     </section>
 
     <!-- Camera Modal (Hidden by default) -->
@@ -1263,6 +1302,113 @@
       bindModal('cameraModal', stopWebcam);
       bindModal('statsModal');
       bindModal('badgeModal');
+
+      // Text chat for direct recipe requests
+      const chatForm = document.getElementById('recipeChatForm');
+      const chatInput = document.getElementById('recipeChatInput');
+
+      chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) {
+          showToast('請先輸入食材或料理需求');
+          chatInput.focus();
+          return;
+        }
+
+        addChatMessage(text, 'user');
+        chatInput.value = '';
+        addChatMessage(buildTextRecipeReply(text), 'assistant');
+        playSound('beep');
+      });
+
+      chatInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+
+      document.querySelectorAll('[data-chat-prompt]').forEach((button) => {
+        button.addEventListener('click', () => {
+          chatInput.value = button.dataset.chatPrompt;
+          chatForm.requestSubmit();
+        });
+      });
+
+      document.getElementById('chatClearBtn').addEventListener('click', () => {
+        const messages = document.getElementById('recipeChatMessages');
+        messages.innerHTML = '';
+        chatInput.value = '';
+        chatInput.focus();
+      });
+    }
+
+    function addChatMessage(text, role = 'assistant') {
+      const messages = document.getElementById('recipeChatMessages');
+      const row = document.createElement('div');
+      row.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = role === 'user'
+        ? 'max-w-[85%] rounded-2xl rounded-tr-md bg-brand-600 text-white px-3 py-2 text-xs whitespace-pre-wrap'
+        : 'max-w-[85%] rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3 py-2 text-xs text-slate-700 whitespace-pre-wrap';
+      bubble.textContent = text;
+
+      row.appendChild(bubble);
+      messages.appendChild(row);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function findTextRecipe(text) {
+      const normalized = text.toLowerCase();
+      const matches = MP_RECIPES.filter((recipe) => {
+        if (normalized.includes(recipe.name.toLowerCase())) return true;
+        return recipe.ing.some((ingredient) => {
+          const aliases = [ingredient.n, ...(ingredient.a || [])];
+          return aliases.some((alias) => normalized.includes(alias.toLowerCase()));
+        });
+      });
+
+      return matches
+        .sort((a, b) => {
+          const score = (recipe) => recipe.ing.filter((ingredient) =>
+            [ingredient.n, ...(ingredient.a || [])].some((alias) => normalized.includes(alias.toLowerCase()))
+          ).length;
+          return score(b) - score(a);
+        })
+        .slice(0, 3);
+    }
+
+    function buildTextRecipeReply(text) {
+      const normalized = text.toLowerCase();
+
+      if (/義大利|義麵|意大利|pasta|risotto/.test(normalized)) {
+        if (/義大利麵|pasta|義麵|意大利麵/.test(normalized)) {
+          return '義大利麵重點：煮水每公升加約 10 克鹽，麵條煮至比包裝少 1–2 分鐘；取 1～2 杞子湯匙義大利麵水，與番茄醬在鍋中搖動乳化。建議優先準備番茄、蒜、橄欖油、鹽與義大利麵，起鍋時依喜好加起司或九層塔。';
+        }
+        if (/燉飯|risotto/.test(normalized)) {
+          return '義式燉飯：先以中小火將 Arborio 或 Carnaroli 米炒至邊緣透亮，再分次加入熱高湯，攪拌至米粒核心有咬勁、表面呈流動狀。關火後加入冷奶油與帕瑪森起司攪勻，靜置半分鐘即可。';
+        }
+        return '義大利料理主軸是少而精：選季節食材與好橄欖油，不要堆疊太多調味。義大利麵要用澱粉水乳化醬汁；燉飯要分次加入熱高湯並在關火後加入奶油、起司鎮定質地。';
+      }
+
+      if (/蔬菜皮|菜皮|切邊|邊角料|剩菜/.test(normalized)) {
+        const scrapRecipes = MP_RECIPES.filter((recipe) => recipe.scrap).slice(0, 3);
+        if (scrapRecipes.length) {
+          return `可以善用蔬菜邊角料，推薦：${scrapRecipes.map((recipe) => `${recipe.name}（約 ${recipe.time} 分鐘）`).join('、')}。先確認清洗乾淨、無黴斑或腐敗，再依保存狀態選擇熬湯、炒製或烤製。`;
+        }
+      }
+
+      const matches = findTextRecipe(text);
+      if (matches.length) {
+        return `依你的需求可試：${matches.map((recipe, index) => {
+          const ingredients = recipe.ing.map((item) => item.n).join('、');
+          return `${index + 1}. ${recipe.name}（約 ${recipe.time} 分鐘）\\n食材：${ingredients}`;
+        }).join('\\n')}\\n先確認過敏原與冰箱食材的新鮮度，再依食材份量調整。`;
+      }
+
+      return '請再提供可用食材、料理類型、用餐人數或過敏原，例如：「有番茄和雞蛋，兩人份、不吃辣、只要 20 分鐘內」。';
     }
 
     let lastFocusedElement = null;
