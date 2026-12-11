@@ -486,7 +486,7 @@
     </div>
 
     <!-- =====================================================================
-         ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
+         ZERO-WASTE MEAL PLANNER（零浪費菜單規劃：可選 1–7 天）
          功能參考 clawic/skills 的 meal-planner 技能（MIT License）改寫為純前端版本
          ===================================================================== -->
     <section id="mealPlannerSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-5" aria-labelledby="mealPlannerTitle">
@@ -494,7 +494,7 @@
         <div>
           <h2 id="mealPlannerTitle" class="text-xl font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600"></i>
-            零浪費菜單推薦
+            零浪費菜單規劃
           </h2>
           <p class="text-xs text-slate-500 mt-1">先填好家中現有的食材和到期日，系統會推薦今天或接下來幾天的菜色，優先用掉快過期的食材，再整理出要補買的東西。</p>
         </div>
@@ -526,12 +526,10 @@
               </label>
             </div>
             <label class="block text-[11px] font-medium text-slate-600">
-              推薦範圍
-              <select id="mpRange" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
-                <option value="1">今天（午餐、晚餐）</option>
-                <option value="3">接下來 3 天（6 餐）</option>
-              </select>
+              規劃天數
             </label>
+            <div id="mpDays" role="radiogroup" aria-label="規劃天數" class="-mt-2 grid grid-cols-7 gap-1"></div>
+            <p id="mpDaysHint" class="-mt-1 text-[11px] text-slate-500"></p>
             <label class="block text-[11px] font-medium text-slate-600">
               飲食方式
               <select id="mpDiet" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
@@ -2144,7 +2142,7 @@
     }
   
     /* =====================================================================
-       ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
+       ZERO-WASTE MEAL PLANNER（零浪費菜單規劃：可選 1–7 天）
        規劃邏輯參考 clawic/skills 的 meal-planner 技能（MIT License, © Ivan G. Davila）
        全部在瀏覽器內計算，資料存在 localStorage，不需要後端或 API。
        ===================================================================== */
@@ -2300,7 +2298,7 @@
         return {
           prefs: Object.assign(base.prefs, raw.prefs || {}),
           pantry: Array.isArray(raw.pantry) ? raw.pantry : [],
-          plan: raw.plan && Array.isArray(raw.plan.meals) && [1, 3].includes(raw.plan.days) ? raw.plan : null,
+          plan: raw.plan && Array.isArray(raw.plan.meals) && mpValidDays(raw.plan.days) ? raw.plan : null,
           checked: Array.isArray(raw.checked) ? raw.checked : []
         };
       } catch (e) {
@@ -2315,6 +2313,17 @@
       } catch (e) {
         console.warn('無法儲存菜單規劃資料:', e);
       }
+    }
+
+    function mpValidDays(n) {
+      return Number.isInteger(n) && n >= 1 && n <= 7;
+    }
+
+    function mpUpdateDaysHint() {
+      const hint = document.getElementById('mpDaysHint');
+      if (!hint) return;
+      const d = mpValidDays(mpState.prefs.days) ? mpState.prefs.days : 1;
+      hint.textContent = d === 1 ? '只排今天：午餐、晚餐共 2 餐' : `從今天起 ${d} 天：午餐、晚餐共 ${d * MP_SLOTS.length} 餐`;
     }
 
     function mpEsc(s) {
@@ -2422,7 +2431,7 @@
         return;
       }
       playSound('beep');
-      const days = mpState.prefs.days === 3 ? 3 : 1;
+      const days = mpValidDays(mpState.prefs.days) ? mpState.prefs.days : 1;
       mpState.plan = { start: mpDateKey(mpToday()), days, meals: [] };
       mpState.checked = [];
       const chosenIds = new Map();
@@ -2440,7 +2449,7 @@
       mpSave();
       mpRenderAll();
       playSound('success');
-      showToast(days === 1 ? '🍽️ 今天的菜單推薦好了，快過期的食材已優先用上' : '🍽️ 接下來 3 天的菜單推薦好了，快過期的食材已排在前面');
+      showToast(days === 1 ? '🍽️ 今天的菜單規劃好了，快過期的食材已優先用上' : `🍽️ 接下來 ${days} 天的菜單規劃好了，快過期的食材已排在前面`);
     }
 
     function mpSwapMeal(index) {
@@ -2475,7 +2484,9 @@
       const mealBudget = parseFloat(document.getElementById('mpBudget').value);
       mpState.prefs.servings = Number.isFinite(servings) && servings > 0 ? Math.min(servings, 20) : 2;
       mpState.prefs.mealBudget = Number.isFinite(mealBudget) && mealBudget >= 0 ? mealBudget : 0;
-      mpState.prefs.days = document.getElementById('mpRange').value === '3' ? 3 : 1;
+      const dayEl = document.querySelector('#mpDays input:checked');
+      const days = dayEl ? parseInt(dayEl.value, 10) : 1;
+      mpState.prefs.days = mpValidDays(days) ? days : 1;
       mpState.prefs.diet = document.getElementById('mpDiet').value;
       mpState.prefs.exclude = document.getElementById('mpExclude').value.trim();
       mpState.prefs.allergies = [...document.querySelectorAll('#mpAllergyChips input:checked')].map(el => el.value);
@@ -2484,7 +2495,13 @@
     function mpWritePrefsToForm() {
       document.getElementById('mpServings').value = mpState.prefs.servings;
       document.getElementById('mpBudget').value = mpState.prefs.mealBudget;
-      document.getElementById('mpRange').value = String(mpState.prefs.days === 3 ? 3 : 1);
+      const curDays = mpValidDays(mpState.prefs.days) ? mpState.prefs.days : 1;
+      document.getElementById('mpDays').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(n => `
+        <label class="cursor-pointer">
+          <input type="radio" name="mpDays" value="${n}" class="peer sr-only" ${n === curDays ? 'checked' : ''}>
+          <span class="block text-center text-xs font-bold py-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 peer-checked:bg-brand-600 peer-checked:border-brand-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400 transition">${n}</span>
+        </label>`).join('');
+      mpUpdateDaysHint();
       document.getElementById('mpDiet').value = mpState.prefs.diet;
       document.getElementById('mpExclude').value = mpState.prefs.exclude;
       const box = document.getElementById('mpAllergyChips');
@@ -2497,6 +2514,7 @@
 
     function mpOnPrefsChanged() {
       mpReadPrefsFromForm();
+      mpUpdateDaysHint();
       mpSave();
       mpRenderPlan();
       mpRenderShopping();
@@ -2754,7 +2772,7 @@
         showToast('目前沒有需要採買的項目');
         return;
       }
-      const lines = [mpState.plan && mpState.plan.days === 3 ? '🛒 接下來 3 天的購物清單' : '🛒 今天的購物清單'];
+      const lines = [!mpState.plan || mpState.plan.days === 1 ? '🛒 今天的購物清單' : `🛒 接下來 ${mpState.plan.days} 天的購物清單`];
       Object.entries(MP_CATS).forEach(([cat, meta]) => {
         const rows = items.filter(i => i.cat === cat);
         if (!rows.length) return;
@@ -2799,7 +2817,7 @@
       mpWritePrefsToForm();
       mpRenderAll();
 
-      ['mpServings', 'mpBudget', 'mpRange', 'mpDiet', 'mpExclude'].forEach(id => {
+      ['mpServings', 'mpBudget', 'mpDays', 'mpDiet', 'mpExclude'].forEach(id => {
         document.getElementById(id).addEventListener('change', () => { mpOnPrefsChanged(); lucide.createIcons(); });
       });
       document.getElementById('mpAllergyChips').addEventListener('change', () => { mpOnPrefsChanged(); lucide.createIcons(); });
