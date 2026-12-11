@@ -608,6 +608,42 @@
       </div>
     </section>
 
+    <!-- Zero-Waste Kitchen Coach (from hermes-hq/plan-zero-waste-kitchen SKILL) -->
+    <section id="zwCoachSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-4" aria-labelledby="zwCoachTitle">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h2 id="zwCoachTitle" class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="leaf" class="w-5 h-5 text-brand-600"></i>
+            零浪費廚房教練
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">依你的家庭狀況產出「最大勝利、採買習慣、保存指南、邊角料/剩菜、每週 10 分鐘檢查」（內容對齊 plan-zero-waste-kitchen SKILL）。</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+          <label class="block text-[11px] font-medium text-slate-600">
+            家庭狀況（必填）
+            <textarea id="zwHousehold" rows="3" placeholder="例：2 人住套房，每週逛超市 1 次，平日下班煮，冰箱小、無冷凍櫃" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
+          </label>
+          <label class="block text-[11px] font-medium text-slate-600">
+            常丟的東西與原因（選填）
+            <textarea id="zwCommonWaste" rows="2" placeholder="例：半袋沙拉葉軟掉、麵包發霉、剩菜忘在冰箱後面" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button id="zwBtnGenerate" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition">產生建議</button>
+            <button id="zwBtnCopy" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">複製建議</button>
+          </div>
+          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">食安提醒：勿食用過期超過保存規範的高風險食物、室溫放超過 2 小時、黴爛軟質食品；硬質起司小塊黴點可大範圍切除（僅限硬質）。</p>
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 p-4">
+          <h3 class="text-sm font-bold text-slate-800 mb-2">建議結果</h3>
+          <div id="zwOutput" class="text-[11px] text-slate-700 leading-relaxed space-y-2 max-h-[420px] overflow-y-auto pr-1">
+            <p class="text-slate-400">填寫左側後按「產生建議」。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Educational Footer Cards: Zero Waste Kitchen Philosophy -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200">
       <div class="p-4 rounded-xl bg-white border border-slate-200 flex gap-3 items-start">
@@ -2826,6 +2862,115 @@
     }
 
     window.addEventListener('DOMContentLoaded', mpInit);
+
+    // ===== Zero-Waste Kitchen Coach (plan-zero-waste-kitchen style) =====
+    function zwBuildPlan(household, commonWaste) {
+      const h = (household || '').trim();
+      const cw = (commonWaste || '').trim();
+      const thin = h.length < 10;
+      let wins = '';
+      if (!cw) {
+        wins = `1. **先做一週浪費記錄（第一優先）**：固定一個本子/備忘錄，每丟一樣記「品項、約多少、為什麼丟」。具體動作：把便利貼貼在冰箱門，丟前花 10 秒記下；一週結束分類（爛掉/忘記/買太多/過期）。為什麼對你重要：不先知道最大漏洞，任何清單都很難命中痛點。
+2. **冰箱「先看再買」+ 便條清單**：出門前 2 分鐘拍冰箱/冷凍，清單只寫「計畫餐點缺的」。具體動作：手機相簿建一個「冰箱現況」相簿，每次採買前滑一下。
+3. **設定「先吃區」**：冰箱門或最上層一格放「今天/明天要吃」，每天煮菜前先從這格拿。具體動作：用一個透明盒標「USE FIRST」，回家先把快壞的放進去。`;
+      } else {
+        wins = `1. **針對你常丟的項目做「防呆」**：你提到「${cw.replace(/\n/g, ' ').slice(0, 120)}」。具體動作：把最常丟的 1–2 項寫在冰箱門，採買量減半或改買小包/散裝；回家後立即分裝並標註開封日。
+2. **把高風險食材排進這週餐點**：具體動作：每週規劃時先「用掉快壞的」排進第 1–2 餐（可用本站「零浪費菜單推薦」的現有食材與到期日）。
+3. **建立 10 分鐘固定檢查**：固定每週同一天（例：週六中午）快查冰箱與冷凍，決定本週優先料理，並把即將到期品移到「先吃區」。`;
+      }
+      if (thin) {
+        wins = `（你描述的家庭情境較少，先給通用版；若要更精準，補充：幾人、採買頻率/地點、會不會煮、冰箱/冷凍大小。）\n\n` + wins;
+      }
+      const shopping = `- **出門前先「掃冰箱＋冷凍」**：確認已有食材與到期日，再寫清單，避免重複買。
+- **清單綁定計畫餐點**：只列「為了這幾餐缺什麼」，不是想到什麼買什麼。
+- **散裝/小份優先**：能買散裝就買需要的量，減少半袋蔬菜放到爛。
+- **採買頻率要現實**：依你的通勤與時間排（例：每週 1 次大買＋ 1 次補鮮），不要排太勤造成疲勞而亂買。
+- **多買/大包處理**：分裝小份、標日期；能冷凍的先冷凍（麵包切片、肉類分裝、蔬菜汆燙後冷凍）。大包若吃不完，考慮分給家人或改買小包。`;
+      const storage = `| 食材類型 | 放哪裡 | 怎麼放 | 大約可放 |
+|---|---|---|---|
+| 葉菜/沙拉 | 冰箱冷藏 | 用紙巾吸濕、裝保鮮盒或袋（留一點空氣） | 3–5 天 |
+| 根莖類（未切） | 多數陰涼乾燥處；切開後冷藏 | 胡蘿蔔/蘿蔔切開用盒裝含蓋 | 視品項 1–2 週 |
+| 香草 | 冰箱（像花一樣） | 莖部插水杯、上方鬆套保鮮袋 | 5–10 天 |
+| 麵包 | 常溫短期；久放冷凍 | 切片後冷凍、要吃再烤/退冰 | 常溫 1–3 天；冷凍 1 個月 |
+| 熟食/剩菜 | 冰箱冷藏 | 2 小時內冷藏、淺盒加速降溫、標日期 | 1–3 天（依食材） |
+| 乙烯催熟水果（蘋果、香蕉、酪梨、番茄） | 與易受影響蔬菜分開 | 不要和葉菜、黃瓜、花椰菜緊挨著放 | 依成熟度 |
+
+- **日期標示兩件事**：「use by」是安全期限，必須遵守；「best before」是品質期限，若保存良好且看起來、聞起來、嚐起來正常，通常仍可食用（各國標示用語可能不同）。
+- **冰箱習慣**：設「先吃區」（眼睛高度透明盒）、採買後先進先出（新貨放後面）。**先冷凍再壞掉**：快到期或吃不完就分裝冷凍，不要等發霉再丟。`;
+      const scraps = `- 冷凍留一個「高湯袋」：蔬菜邊角、修剪下來的梗葉（可食部分如花椰菜梗、甜菜葉/紅蘿蔔葉等依品項）、雞骨等（依飲食習慣）累積夠再熬湯。
+- 麵包邊/乾硬麵包：做麵包粉或烤脆當沙拉/濃湯配料。
+- 熟成果：打成果昔、做烤水果或入烘焙。
+- 剩菜變新餐：炒飯、歐姆蛋/烘蛋、濃湯、捲餅/三明治等二次利用。
+- 若有條件可堆肥：處理不可食殘渣；沒有也可減量（先從採買與保存做起）。`;
+      const weekly = `**每週固定 10 分鐘（例：週六中午）檢查清單**
+- [ ] 快翻冰箱冷藏：把快到期品移到「先吃區」
+- [ ] 快翻冷凍：確認有無可馬上用的分裝
+- [ ] 依「先吃區」排本週 1–2 餐（可搭配本站菜單推薦）
+- [ ] 記錄本週丟了什麼、為什麼（1 行即可）
+- [ ] 調整下週採買：減量/改散裝/改採買頻率
+- [ ] （選做）補充高湯袋或整理密封袋標籤`;
+      const note = thin ? `\n\n> 你目前描述：「${h || '（未填）'}」。若想更貼身，補充：同住人數、每週買幾次、會不會下廚、冰箱與冷凍空間。` : '';
+      const cwNote = cw ? `\n\n**你提到常丟**：${cw.replace(/\n/g, ' ')}` : '\n\n**你提到常丟**：未填（建議先做一週浪費記錄）。';
+      return `## 你的最大勝利${cwNote}${note}\n\n${wins}\n\n## 採買習慣\n${shopping}\n\n## 保存指南\n${storage}\n\n## 邊角料與剩菜\n${scraps}\n\n## 每週 10 分鐘檢查\n${weekly}\n`;
+    }
+    function zwRender() {
+      const h = document.getElementById('zwHousehold').value;
+      const cw = document.getElementById('zwCommonWaste').value;
+      const out = document.getElementById('zwOutput');
+      if (!out) return;
+      const md = zwBuildPlan(h, cw);
+      // simple markdown-ish to HTML
+      let html = md
+        .replace(/^### (.+)$/gm, '<h4 class="font-bold text-slate-800 mt-2">$1</h4>')
+        .replace(/^## (.+)$/gm, '<h3 class="font-bold text-slate-900 mt-3">$1</h3>')
+        .replace(/^\> (.+)$/gm, '<p class="text-slate-500 italic">$1</p>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^- \[ \] (.+)$/gm, '<div class="flex gap-2"><span>☐</span><span>$1</span></div>')
+        .replace(/^- (.+)$/gm, '<div class="flex gap-2"><span class="text-brand-600">•</span><span>$1</span></div>')
+        .replace(/^\d+\. \*\*(.+?)\*\*：/gm, '<div class="mt-1"><span class="font-semibold">$&</span></div>')
+        .replace(/\n\n/g, '<br><br>')
+        .replace(/\n/g, '<br>');
+      // table basic (very rough)
+      html = html.replace(/\| 食材類型 \|[\s\S]*?(?=<br><br>|$)/, (m) => {
+        const lines = m.split('<br>').filter(Boolean);
+        if (lines.length < 2) return m;
+        const rows = lines.filter(l => l.includes('|') && !/^\|[-\s|]+\|$/.test(l.replace(/<[^>]+>/g,'')));
+        if (rows.length < 2) return m;
+        let t = '<div class="overflow-x-auto"><table class="w-full text-[11px] border border-slate-200 rounded-lg overflow-hidden"><tbody>';
+        rows.forEach((r, i) => {
+          const cells = r.split('|').map(c => c.replace(/<[^>]+>/g,'').trim()).filter(Boolean);
+          const tag = i === 0 ? 'th' : 'td';
+          const cls = i === 0 ? 'bg-slate-50 font-semibold text-slate-700' : 'text-slate-600';
+          t += '<tr>' + cells.map(c => `<${tag} class="border border-slate-200 px-2 py-1 ${cls}">${c}</${tag}>`).join('') + '</tr>';
+        });
+        t += '</tbody></table></div>';
+        return t;
+      });
+      out.innerHTML = html || '<p class="text-slate-400">無法產生，請再試一次。</p>';
+      try { localStorage.setItem('zwCoach_household', h); localStorage.setItem('zwCoach_commonWaste', cw); } catch(e) {}
+    }
+    (function initZwCoach(){
+      const hEl = document.getElementById('zwHousehold');
+      const cEl = document.getElementById('zwCommonWaste');
+      if (!hEl || !cEl) return;
+      try {
+        hEl.value = localStorage.getItem('zwCoach_household') || '';
+        cEl.value = localStorage.getItem('zwCoach_commonWaste') || '';
+      } catch(e) {}
+      document.getElementById('zwBtnGenerate').addEventListener('click', () => { playSound('beep'); zwRender(); lucide.createIcons(); });
+      document.getElementById('zwBtnCopy').addEventListener('click', async () => {
+        const h = hEl.value.trim();
+        const cw = cEl.value.trim();
+        if (!h) { showToast('請先填寫家庭狀況'); return; }
+        const text = zwBuildPlan(h, cw);
+        try {
+          await navigator.clipboard.writeText(text);
+          playSound('success'); showToast('已複製建議（純文字）');
+        } catch(e) {
+          showToast('複製失敗，請手動選取');
+        }
+      });
+    })();
   </script>
 </body>
 </html>
