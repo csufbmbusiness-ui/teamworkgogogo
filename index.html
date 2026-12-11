@@ -546,7 +546,7 @@
     </div>
 
     <!-- =====================================================================
-         ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
+         ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：本堂課或接下來 3 堂課）
          功能參考 clawic/skills 的 meal-planner 技能（MIT License）改寫為純前端版本
          ===================================================================== -->
     <section id="mealPlannerSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-5" aria-labelledby="mealPlannerTitle">
@@ -581,15 +581,15 @@
                 <input id="mpServings" type="number" min="1" max="20" step="1" value="2" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
               </label>
               <label class="text-[11px] font-medium text-slate-600">
-                每餐預算（每人 NT$）
+                每道菜預算（每人 NT$）
                 <input id="mpBudget" type="number" min="0" step="10" value="80" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
               </label>
             </div>
             <label class="block text-[11px] font-medium text-slate-600">
               推薦範圍
               <select id="mpRange" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
-                <option value="1">今天（午餐、晚餐）</option>
-                <option value="3">接下來 3 天（6 餐）</option>
+                <option value="1">本堂課（2 道菜）</option>
+                <option value="3">接下來 3 堂課（每週 1 堂，共 6 道菜）</option>
               </select>
             </label>
             <label class="block text-[11px] font-medium text-slate-600">
@@ -2311,12 +2311,13 @@
     }
   
     /* =====================================================================
-       ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
+       ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：本堂課或接下來 3 堂課）
        規劃邏輯參考 clawic/skills 的 meal-planner 技能（MIT License, © Ivan G. Davila）
        全部在瀏覽器內計算，資料存在 localStorage，不需要後端或 API。
        ===================================================================== */
     const MP_STORAGE_KEY = 'zerowaste_meal_planner';
-    const MP_SLOTS = ['午餐', '晚餐'];
+    const MP_SLOTS = ['第 1 道', '第 2 道'];
+    const MP_CLASS_INTERVAL = 7; // 每堂課相隔天數（預設每週 1 堂）
     const MP_CATS = {
       veg: { label: '蔬菜水果', icon: '🥬' },
       protein: { label: '肉品海鮮', icon: '🍗' },
@@ -2548,7 +2549,7 @@
     // 為某一餐挑菜：分數 = 用掉快過期食材的加分 + 一點隨機 − 重複/超預算的扣分
     function mpPickRecipe(dayIndex, pool, chosenIds, usage, prevRecipe, avoidId) {
       const start = mpState.plan.start;
-      const mealKey = mpDateKey(mpAddDays(start, dayIndex));
+      const mealKey = mpDateKey(mpAddDays(start, dayIndex * MP_CLASS_INTERVAL));
       const mealBudget = Number(mpState.prefs.mealBudget) || 0;
       const perMealTarget = mealBudget > 0 ? mealBudget * mpState.prefs.servings : null;
       let best = null;
@@ -2607,7 +2608,7 @@
       mpSave();
       mpRenderAll();
       playSound('success');
-      showToast(days === 1 ? '🍽️ 今天的菜單推薦好了，快過期的食材已優先用上' : '🍽️ 接下來 3 天的菜單推薦好了，快過期的食材已排在前面');
+      showToast(days === 1 ? '🍽️ 本堂課的菜單推薦好了，快過期的食材已優先用上' : '🍽️ 接下來 3 堂課的菜單推薦好了，快過期的食材已排在前面');
     }
 
     function mpSwapMeal(index) {
@@ -2620,7 +2621,7 @@
       }
       const chosenIds = new Map();
       mpState.plan.meals.forEach((m, i) => { if (i !== index) chosenIds.set(m.recipeId, (chosenIds.get(m.recipeId) || 0) + 1); });
-      // 前後相鄰的那餐多扣一次分，避免同一天午晚餐吃一樣的
+      // 前後相鄰的那餐多扣一次分，避免同一堂課兩道菜一樣
       [index - 1, index + 1].forEach(i => {
         const n = mpState.plan.meals[i];
         if (n) chosenIds.set(n.recipeId, (chosenIds.get(n.recipeId) || 0) + 1);
@@ -2763,13 +2764,13 @@
       const startDate = new Date(`${start}T00:00:00`);
       const planDays = mpState.plan.days;
       meta.textContent = planDays === 1
-        ? `今天 ${startDate.getMonth() + 1}/${startDate.getDate()} · ${servings} 人份`
-        : `${startDate.getMonth() + 1}/${startDate.getDate()} 起 ${planDays} 天 · ${servings} 人份`;
+        ? `本堂課 ${startDate.getMonth() + 1}/${startDate.getDate()} · ${servings} 人份`
+        : `${startDate.getMonth() + 1}/${startDate.getDate()} 起 ${planDays} 堂課（每週 1 堂） · ${servings} 人份`;
 
       let html = '';
       for (let day = 0; day < planDays; day++) {
-        const d = mpAddDays(start, day);
-        const label = `週${weekdays[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+        const d = mpAddDays(start, day * MP_CLASS_INTERVAL);
+        const label = `第 ${day + 1} 堂 · 週${weekdays[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
         const cells = MP_SLOTS.map((slotName, s) => {
           const index = mpState.plan.meals.findIndex(m => m.day === day && m.slot === s);
           const meal = mpState.plan.meals[index];
@@ -2814,8 +2815,8 @@
       const usedPantry = new Set(mpState.plan.meals.flatMap(m => m.uses));
       const unused = mpState.pantry.filter(p => !usedPantry.has(p.id) && (mpDaysLeft(p.expiry) ?? 0) >= 0);
       const lines = [];
-      if (batchNames.length) lines.push(`🍲 <b>可以一次多煮：</b>${batchNames.map(mpEsc).join('、')}，多煮的份量分裝冷藏，3–4 天內吃完。`);
-      if (repeated.length) lines.push(`🔪 <b>一次洗切分裝：</b>${repeated.map(mpEsc).join('、')} 這幾天會重複用到，買回來先處理好比較省時間。`);
+      if (batchNames.length) lines.push(`🍲 <b>可以一次多煮：</b>${batchNames.map(mpEsc).join('、')}，多煮的份量可分給其他小組試吃，或分裝冷凍留到下堂課。`);
+      if (repeated.length) lines.push(`🔪 <b>一次洗切分裝：</b>${repeated.map(mpEsc).join('、')} 這幾堂課會重複用到，買回來先處理好比較省時間。`);
       if (unused.length) lines.push(`🧊 <b>這次菜單沒用到：</b>${unused.map(p => mpEsc(p.name)).join('、')}，可以考慮冷凍保存，或按「換一道」找能用上它的菜。`);
       tips.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
       tips.classList.toggle('hidden', lines.length === 0);
@@ -2868,7 +2869,7 @@
           <div class="rounded-xl ${over ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-100'} border p-3">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold ${over ? 'text-rose-700' : 'text-emerald-800'}"><i data-lucide="wallet" class="w-3.5 h-3.5 inline -mt-0.5"></i> 估計花費 NT$ ${total}</span>
-              <span class="text-slate-500">預算 NT$ ${Math.round(budget)}（${mpState.plan.meals.length} 餐）</span>
+              <span class="text-slate-500">預算 NT$ ${Math.round(budget)}（${mpState.plan.meals.length} 道菜）</span>
             </div>
             <div class="mt-2 h-2 rounded-full bg-white overflow-hidden" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="預算使用比例">
               <div class="h-full ${over ? 'bg-rose-500' : 'bg-brand-500'}" style="width:${pct}%"></div>
@@ -2921,7 +2922,7 @@
         showToast('目前沒有需要採買的項目');
         return;
       }
-      const lines = [mpState.plan && mpState.plan.days === 3 ? '🛒 接下來 3 天的購物清單' : '🛒 今天的購物清單'];
+      const lines = [mpState.plan && mpState.plan.days === 3 ? '🛒 接下來 3 堂課的購物清單' : '🛒 本堂課的購物清單'];
       Object.entries(MP_CATS).forEach(([cat, meta]) => {
         const rows = items.filter(i => i.cat === cat);
         if (!rows.length) return;
