@@ -556,7 +556,7 @@
             <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600"></i>
             零浪費菜單推薦
           </h2>
-          <p class="text-xs text-slate-500 mt-1">先填好家中現有的食材和到期日，系統會推薦今天或接下來幾天的菜色，優先用掉快過期的食材，再整理出要補買的東西。</p>
+          <p class="text-xs text-slate-500 mt-1">先填好課堂現有的食材和到期日，系統會推薦這堂課或接下來幾堂課的菜色，優先用掉快過期的食材，再整理出要補買的東西。</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="mpBtnGenerate" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
@@ -577,7 +577,7 @@
             </h3>
             <div class="grid grid-cols-2 gap-2">
               <label class="text-[11px] font-medium text-slate-600">
-                用餐人數
+                小組人數
                 <input id="mpServings" type="number" min="1" max="20" step="1" value="2" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
               </label>
               <label class="text-[11px] font-medium text-slate-600">
@@ -618,7 +618,7 @@
           <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="refrigerator" class="w-4 h-4 text-brand-600"></i> 家中現有食材
+                <i data-lucide="refrigerator" class="w-4 h-4 text-brand-600"></i> 課堂現有食材
               </h3>
               <span id="mpPantryCount" class="text-[11px] text-slate-500">0 項</span>
             </div>
@@ -683,11 +683,11 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
           <label class="block text-[11px] font-medium text-slate-600">
             學生小組狀況（必填）
-            <textarea id="zwHousehold" rows="3" placeholder="例：2 人住套房，每週逛超市 1 次，平日下班煮，冰箱小、無冷凍櫃" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
+            <textarea id="zwHousehold" rows="3" placeholder="例：5 人一組，每週廚藝課 1 次（2 節），食材由老師統一採購，教室冰箱小、無冷凍櫃" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
           </label>
           <label class="block text-[11px] font-medium text-slate-600">
             常丟的東西與原因（選填）
-            <textarea id="zwCommonWaste" rows="2" placeholder="例：半袋沙拉葉軟掉、麵包發霉、剩菜忘在冰箱後面" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
+            <textarea id="zwCommonWaste" rows="2" placeholder="例：半袋沙拉葉軟掉、麵包發霉、上堂課剩的食材忘在教室冰箱後面" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
           </label>
           <div class="flex flex-wrap gap-2">
             <button id="zwBtnGenerate" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition">產生建議</button>
@@ -1156,7 +1156,7 @@
             time: "15 分鐘",
             difficulty: "新手友善",
             tag: "一鍋到底",
-            description: "任何零碎的蔬菜碎、肉末與豆腐丁皆能融入麵糊，煎成金黃香脆的家庭和風煎餅。",
+            description: "任何零碎的蔬菜碎、肉末與豆腐丁皆能融入麵糊，煎成金黃香脆的家常和風煎餅。",
             steps: ["將所有剩餘蔬菜、肉類切成 1cm 丁狀，板豆腐用手捏成粗碎。", "打入一顆雞蛋、3 大匙中筋麵粉與少許水，攪拌成濃稠麵糊。", "平底鍋熱油倒入麵糊整形成圓餅，小火煎至兩面焦脆，刷上醬汁即可。"]
           },
           {
@@ -1182,7 +1182,7 @@
           {
             icon: "check-circle",
             title: "每週訂定清冰箱料理日",
-            desc: "固定在採買新食材前夕（如週五晚間）排定「零剩食清爽餐」，杜絕冰箱底層食材過期悲劇。"
+            desc: "固定在採買新食材前的那堂課排定「零剩食清爽餐」，杜絕冰箱底層食材過期悲劇。"
           }
         ],
         preservationChartData: [
@@ -1429,7 +1429,7 @@
         }).join('\\n')}\\n先確認過敏原與冰箱食材的新鮮度，再依食材份量調整。`;
       }
 
-      return '請再提供可用食材、料理類型、用餐人數或過敏原，例如：「有番茄和雞蛋，兩人份、不吃辣、只要 20 分鐘內」。';
+      return '請再提供可用食材、料理類型、小組人數或過敏原，例如：「有番茄和雞蛋，兩人份、不吃辣、只要 20 分鐘內」。';
     }
 
     let lastFocusedElement = null;
@@ -2896,7 +2896,7 @@
               ${rows.map(i => {
                 const key = `${i.name}|${i.unit}`;
                 if (i.have) {
-                  return `<li class="text-[11px] text-slate-400 flex justify-between gap-2"><span>✓ ${mpEsc(i.name)}（家中已有，請確認份量夠用）</span><span>${mpFormatQty(i.qty, i.unit)}</span></li>`;
+                  return `<li class="text-[11px] text-slate-400 flex justify-between gap-2"><span>✓ ${mpEsc(i.name)}（課堂已有，請確認份量夠用）</span><span>${mpFormatQty(i.qty, i.unit)}</span></li>`;
                 }
                 const isChecked = checked.has(key);
                 return `
@@ -3038,21 +3038,21 @@
       let wins = '';
       if (!cw) {
         wins = `1. **先做一週浪費記錄（第一優先）**：固定一個本子/備忘錄，每丟一樣記「品項、約多少、為什麼丟」。具體動作：把便利貼貼在冰箱門，丟前花 10 秒記下；一週結束分類（爛掉/忘記/買太多/過期）。為什麼對你重要：不先知道最大漏洞，任何清單都很難命中痛點。
-2. **冰箱「先看再買」+ 便條清單**：出門前 2 分鐘拍冰箱/冷凍，清單只寫「計畫餐點缺的」。具體動作：手機相簿建一個「冰箱現況」相簿，每次採買前滑一下。
-3. **設定「先吃區」**：冰箱門或最上層一格放「今天/明天要吃」，每天煮菜前先從這格拿。具體動作：用一個透明盒標「USE FIRST」，回家先把快壞的放進去。`;
+2. **冰箱「先看再買」+ 便條清單**：採購前 2 分鐘拍教室冰箱/冷凍，清單只寫「計畫餐點缺的」。具體動作：手機相簿建一個「冰箱現況」相簿，每次採買前滑一下。
+3. **設定「先吃區」**：冰箱門或最上層一格放「今天/明天要吃」，每次實作前先從這格拿。具體動作：用一個透明盒標「USE FIRST」，每堂課下課前先把快壞的放進去。`;
       } else {
-        wins = `1. **針對你常丟的項目做「防呆」**：你提到「${cw.replace(/\n/g, ' ').slice(0, 120)}」。具體動作：把最常丟的 1–2 項寫在冰箱門，採買量減半或改買小包/散裝；回家後立即分裝並標註開封日。
+        wins = `1. **針對你常丟的項目做「防呆」**：你提到「${cw.replace(/\n/g, ' ').slice(0, 120)}」。具體動作：把最常丟的 1–2 項寫在冰箱門，採買量減半或改買小包/散裝；課後立即分裝並標註開封日。
 2. **把高風險食材排進這週餐點**：具體動作：每週規劃時先「用掉快壞的」排進第 1–2 餐（可用本站「零浪費菜單推薦」的現有食材與到期日）。
-3. **建立 10 分鐘固定檢查**：固定每週同一天（例：週六中午）快查冰箱與冷凍，決定本週優先料理，並把即將到期品移到「先吃區」。`;
+3. **建立 10 分鐘固定檢查**：固定每週上課前（例：實作前 10 分鐘）快查教室冰箱與冷凍，決定本週優先料理，並把即將到期品移到「先吃區」。`;
       }
       if (thin) {
-        wins = `（你描述的家庭情境較少，先給通用版；若要更精準，補充：幾人、採買頻率/地點、會不會煮、冰箱/冷凍大小。）\n\n` + wins;
+        wins = `（你描述的課堂情境較少，先給通用版；若要更精準，補充：小組人數、上課與採購頻率、組員烹飪經驗、教室冰箱/冷凍大小。）\n\n` + wins;
       }
-      const shopping = `- **出門前先「掃冰箱＋冷凍」**：確認已有食材與到期日，再寫清單，避免重複買。
+      const shopping = `- **採購前先「掃教室冰箱＋冷凍」**：確認已有食材與到期日，再寫清單，避免重複買。
 - **清單綁定計畫餐點**：只列「為了這幾餐缺什麼」，不是想到什麼買什麼。
 - **散裝/小份優先**：能買散裝就買需要的量，減少半袋蔬菜放到爛。
-- **採買頻率要現實**：依你的通勤與時間排（例：每週 1 次大買＋ 1 次補鮮），不要排太勤造成疲勞而亂買。
-- **多買/大包處理**：分裝小份、標日期；能冷凍的先冷凍（麵包切片、肉類分裝、蔬菜汆燙後冷凍）。大包若吃不完，考慮分給家人或改買小包。`;
+- **採買頻率要現實**：依上課節奏排（例：每堂課前統一採購 1 次，必要時課前補鮮），不要排太勤造成疲勞而亂買。
+- **多買/大包處理**：分裝小份、標日期；能冷凍的先冷凍（麵包切片、肉類分裝、蔬菜汆燙後冷凍）。大包若吃不完，考慮分給其他小組或改買小包。`;
       const storage = `| 食材類型 | 放哪裡 | 怎麼放 | 大約可放 |
 |---|---|---|---|
 | 葉菜/沙拉 | 冰箱冷藏 | 用紙巾吸濕、裝保鮮盒或袋（留一點空氣） | 3–5 天 |
@@ -3069,14 +3069,14 @@
 - 熟成果：打成果昔、做烤水果或入烘焙。
 - 剩菜變新餐：炒飯、歐姆蛋/烘蛋、濃湯、捲餅/三明治等二次利用。
 - 若有條件可堆肥：處理不可食殘渣；沒有也可減量（先從採買與保存做起）。`;
-      const weekly = `**每週固定 10 分鐘（例：週六中午）檢查清單**
+      const weekly = `**每週固定 10 分鐘（例：上課前）檢查清單**
 - [ ] 快翻冰箱冷藏：把快到期品移到「先吃區」
 - [ ] 快翻冷凍：確認有無可馬上用的分裝
 - [ ] 依「先吃區」排本週 1–2 餐（可搭配本站菜單推薦）
 - [ ] 記錄本週丟了什麼、為什麼（1 行即可）
 - [ ] 調整下週採買：減量/改散裝/改採買頻率
 - [ ] （選做）補充高湯袋或整理密封袋標籤`;
-      const note = thin ? `\n\n> 你目前描述：「${h || '（未填）'}」。若想更貼身，補充：同住人數、每週買幾次、會不會下廚、冰箱與冷凍空間。` : '';
+      const note = thin ? `\n\n> 你目前描述：「${h || '（未填）'}」。若想更貼身，補充：小組人數、每週上幾次課、組員烹飪經驗、教室冰箱與冷凍空間。` : '';
       const cwNote = cw ? `\n\n**你提到常丟**：${cw.replace(/\n/g, ' ')}` : '\n\n**你提到常丟**：未填（建議先做一週浪費記錄）。';
       return `## 你的最大勝利${cwNote}${note}\n\n${wins}\n\n## 採買習慣\n${shopping}\n\n## 保存指南\n${storage}\n\n## 邊角料與剩菜\n${scraps}\n\n## 每週 10 分鐘檢查\n${weekly}\n`;
     }
