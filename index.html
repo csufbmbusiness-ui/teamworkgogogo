@@ -104,7 +104,7 @@
 
   <!-- Navigation Bar -->
   <header class="sticky top-0 z-40 bg-emerald-50/85 backdrop-blur-md border-b border-brand-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4rem] py-2 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
           <i data-lucide="leaf" class="w-6 h-6"></i>
@@ -118,7 +118,24 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end ml-auto">
+        <!-- 料理風格主題與背景輕音樂 -->
+        <div class="flex items-center gap-1.5">
+          <label for="cuisineThemeSelect" class="sr-only">選擇背景主題</label>
+          <select id="cuisineThemeSelect" title="選擇背景主題" class="text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer hover:bg-white focus:outline-none">
+            <option value="default">🌿 預設清新</option>
+            <option value="chinese">🏮 中式</option>
+            <option value="western">🍷 西式</option>
+            <option value="italian">🍝 義大利</option>
+            <option value="japanese">🌸 日式</option>
+            <option value="exotic">🌶️ 異國料理</option>
+            <option value="southeast">🌴 南洋</option>
+          </select>
+          <button id="btnBgMusic" type="button" aria-pressed="false" aria-label="播放或暫停背景輕音樂" title="背景輕音樂：關" class="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+            <span id="bgMusicIcon" aria-hidden="true">🎵</span>
+            <span id="bgMusicLabel" class="hidden sm:inline">輕音樂</span>
+          </button>
+        </div>
         <button id="toggleStatsModalBtn" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
           <i data-lucide="award" class="w-4 h-4 text-brand-600"></i>
           <span>廚房惜食累計存摺</span>
@@ -3117,6 +3134,287 @@
         }
       });
     })();
+  </script>
+
+  <!-- 料理風格背景主題 + 程式生成背景輕音樂（Web Audio，不需外部音檔） -->
+  <script>
+  (function () {
+    const THEME_KEY = 'zerowaste_cuisine_theme';
+    const MUSIC_KEY = 'zerowaste_bg_music';
+
+    // 每個主題：底色、漸層、圖騰 emoji、頂欄顏色、音樂設定
+    const THEMES = {
+      default: null, // 保留原本的紫綠清新背景
+      chinese: {
+        name: '中式', base: '#fdf4e8',
+        grad: ['rgba(220,38,38,0.18)', 'rgba(234,179,8,0.22)', 'linear-gradient(160deg,#fff7ed 0%,#fdecd8 55%,#fde2d2 100%)'],
+        emojis: ['🥟', '🏮', '🥢', '🍵', '🧧', '🍜'], header: 'rgba(254,226,226,0.88)', accent: '#b91c1c',
+        music: { root: 293.66, scale: [0, 2, 4, 7, 9, 12, 14, 16], bpm: 66, inst: 'pluck', pad: [0, 7], density: 0.55 }
+      },
+      western: {
+        name: '西式', base: '#faf7f2',
+        grad: ['rgba(127,29,29,0.14)', 'rgba(30,58,138,0.12)', 'linear-gradient(160deg,#fdfbf7 0%,#f5efe6 55%,#ede4d8 100%)'],
+        emojis: ['🥩', '🍷', '🧀', '🥖', '🍽️', '🕯️'], header: 'rgba(245,239,230,0.9)', accent: '#7f1d1d',
+        music: { root: 261.63, scale: [0, 2, 4, 5, 7, 9, 11, 12, 14, 16], bpm: 72, inst: 'piano',
+                 chords: [[0, 4, 7, 11], [5, 9, 12, 16], [9, 12, 16, 19], [7, 11, 14, 17]], density: 0.5 }
+      },
+      italian: {
+        name: '義大利', base: '#fff8ee',
+        grad: ['rgba(22,163,74,0.16)', 'rgba(220,38,38,0.14)', 'linear-gradient(160deg,#fffdf7 0%,#fdf3e1 55%,#fbe9d4 100%)'],
+        emojis: ['🍝', '🍕', '🍅', '🫒', '🧀', '🌿'], header: 'rgba(240,253,244,0.88)', accent: '#15803d',
+        music: { root: 293.66, scale: [0, 2, 4, 5, 7, 9, 11, 12, 14], bpm: 84, inst: 'mandolin', beats: 3,
+                 chords: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], density: 0.6 }
+      },
+      japanese: {
+        name: '日式', base: '#f8f5ef',
+        grad: ['rgba(244,114,182,0.18)', 'rgba(30,64,175,0.12)', 'linear-gradient(160deg,#fbf9f5 0%,#f3eee6 55%,#ece6f0 100%)'],
+        emojis: ['🍣', '🍙', '🍵', '🌸', '🍡', '🎐'], header: 'rgba(253,242,248,0.88)', accent: '#1e3a8a',
+        music: { root: 329.63, scale: [0, 1, 5, 7, 8, 12, 13, 17], bpm: 58, inst: 'koto', pad: [0, 7], density: 0.4 }
+      },
+      exotic: {
+        name: '異國料理', base: '#fdf5ea',
+        grad: ['rgba(234,88,12,0.18)', 'rgba(13,148,136,0.16)', 'linear-gradient(160deg,#fffaf2 0%,#fbead5 55%,#f6dfc6 100%)'],
+        emojis: ['🌮', '🥙', '🍛', '🫓', '🌶️', '🧆'], header: 'rgba(255,237,213,0.88)', accent: '#c2410c',
+        music: { root: 293.66, scale: [0, 1, 4, 5, 7, 8, 10, 12, 13], bpm: 76, inst: 'oud', pad: [0, 7], density: 0.6 }
+      },
+      southeast: {
+        name: '南洋', base: '#f1faf4',
+        grad: ['rgba(234,179,8,0.2)', 'rgba(16,185,129,0.18)', 'linear-gradient(160deg,#f7fdf9 0%,#e8f7ee 55%,#fdf6dc 100%)'],
+        emojis: ['🍜', '🥥', '🍍', '🌴', '🦐', '🍢'], header: 'rgba(236,253,245,0.88)', accent: '#047857',
+        music: { root: 261.63, scale: [0, 1, 3, 7, 8, 12, 13, 15], bpm: 80, inst: 'gamelan', pad: [0, 7], density: 0.55 }
+      }
+    };
+
+    function patternUrl(emojis) {
+      const pos = [[30, 40, -12], [150, 34, 14], [96, 120, 0], [214, 128, 18], [40, 190, -8], [176, 214, 10]];
+      const items = pos.map((p, i) =>
+        `<text x='${p[0]}' y='${p[1]}' font-size='30' text-anchor='middle' transform='rotate(${p[2]} ${p[0]} ${p[1]})'>${emojis[i % emojis.length]}</text>`
+      ).join('');
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'>${items}</svg>`;
+      return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    }
+
+    const styleEl = document.createElement('style');
+    styleEl.id = 'cuisineThemeStyle';
+    document.head.appendChild(styleEl);
+
+    let currentTheme = 'default';
+
+    function applyTheme(key) {
+      if (!(key in THEMES)) key = 'default';
+      currentTheme = key;
+      const t = THEMES[key];
+      document.body.dataset.cuisine = key;
+      if (!t) {
+        styleEl.textContent = '';
+      } else {
+        styleEl.textContent = `
+          body {
+            background-color: ${t.base} !important;
+            background-image:
+              radial-gradient(circle at 0% 0%, ${t.grad[0]} 0%, transparent 45%),
+              radial-gradient(circle at 100% 100%, ${t.grad[1]} 0%, transparent 50%),
+              ${t.grad[2]} !important;
+            transition: background-color .6s ease;
+          }
+          body::before { background-image: ${patternUrl(t.emojis)} !important; background-size: 260px 260px; opacity: 0.13 !important; }
+          body > header.sticky { background-color: ${t.header} !important; border-bottom-color: ${t.accent}33 !important; }
+          ::-webkit-scrollbar-track { background: ${t.base}; }
+          ::-webkit-scrollbar-thumb { background: ${t.accent}55; }
+        `;
+      }
+      try { localStorage.setItem(THEME_KEY, key); } catch (e) {}
+      const sel = document.getElementById('cuisineThemeSelect');
+      if (sel && sel.value !== key) sel.value = key;
+      if (music.playing) music.restart();
+    }
+
+    // ---------- 背景輕音樂引擎 ----------
+    const DEFAULT_MUSIC = { root: 261.63, scale: [0, 2, 4, 7, 9, 12, 14, 16], bpm: 64, inst: 'piano',
+                            chords: [[0, 4, 7, 11], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 17]], density: 0.45 };
+
+    const music = {
+      ctx: null, master: null, wet: null, playing: false, timer: null,
+      nextTime: 0, step: 0, lastIdx: 3, padNodes: [],
+
+      init() {
+        if (this.ctx) return;
+        const ctx = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.master = ctx.createGain();
+        this.master.gain.value = 0;
+        this.master.connect(ctx.destination);
+        // 簡易殘響：兩道回授延遲
+        this.wet = ctx.createGain();
+        this.wet.gain.value = 0.35;
+        [0.23, 0.37].forEach(dt => {
+          const d = ctx.createDelay(1); d.delayTime.value = dt;
+          const fb = ctx.createGain(); fb.gain.value = 0.38;
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+          this.wet.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(this.master);
+        });
+      },
+
+      cfg() { return (THEMES[currentTheme] && THEMES[currentTheme].music) || DEFAULT_MUSIC; },
+
+      out(node, dry) {
+        const g = this.ctx.createGain(); g.gain.value = dry;
+        node.connect(g); g.connect(this.master); node.connect(this.wet);
+      },
+
+      tone(freq, t, { type = 'sine', attack = 0.005, decay = 1.5, vol = 0.2, partials = [[1, 1]], cutoff = 3000 } = {}) {
+        const ctx = this.ctx;
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.exponentialRampToValueAtTime(vol, t + attack);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff;
+        env.connect(lp); this.out(lp, 0.8);
+        partials.forEach(([mult, amp]) => {
+          const o = ctx.createOscillator(); o.type = type; o.frequency.value = freq * mult;
+          const pg = ctx.createGain(); pg.gain.value = amp;
+          o.connect(pg); pg.connect(env);
+          o.start(t); o.stop(t + attack + decay + 0.05);
+        });
+      },
+
+      note(inst, f, t, beat) {
+        switch (inst) {
+          case 'pluck': // 古箏感
+            this.tone(f, t, { type: 'triangle', decay: 1.8, vol: 0.22, partials: [[1, 1], [2, 0.25]], cutoff: 2600 });
+            if (Math.random() < 0.25) this.tone(f * 1.0595, t + 0.09, { type: 'triangle', decay: 1.2, vol: 0.08, cutoff: 2000 });
+            break;
+          case 'koto': // 日本箏
+            this.tone(f, t, { type: 'triangle', decay: 2.4, vol: 0.22, partials: [[1, 1], [3, 0.12]], cutoff: 2200 });
+            break;
+          case 'piano':
+            this.tone(f, t, { decay: 2.2, vol: 0.18, partials: [[1, 1], [2, 0.35], [3, 0.1]], cutoff: 3200 });
+            break;
+          case 'mandolin': // 輪指顫音
+            for (let i = 0; i < 6; i++) this.tone(f, t + i * beat / 6, { type: 'triangle', decay: 0.28, vol: 0.12 - i * 0.012, partials: [[1, 1], [2, 0.3]], cutoff: 3000 });
+            break;
+          case 'oud':
+            this.tone(f, t, { type: 'sawtooth', decay: 1.3, vol: 0.09, partials: [[1, 1]], cutoff: 1400 });
+            break;
+          case 'gamelan': // 甘美朗金屬鐘聲
+            this.tone(f, t, { decay: 2.8, vol: 0.16, partials: [[1, 1], [2.76, 0.28], [5.4, 0.08]], cutoff: 5000 });
+            break;
+        }
+      },
+
+      startPad() {
+        this.stopPad();
+        const c = this.cfg(); if (!c.pad) return;
+        const ctx = this.ctx, t = ctx.currentTime;
+        c.pad.forEach(semi => {
+          const o = ctx.createOscillator(); o.type = 'sine';
+          o.frequency.value = c.root / 2 * Math.pow(2, semi / 12);
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 3);
+          o.connect(g); g.connect(this.master); o.start(t);
+          this.padNodes.push({ o, g });
+        });
+      },
+
+      stopPad() {
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime;
+        this.padNodes.forEach(({ o, g }) => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.4); o.stop(t + 2); });
+        this.padNodes = [];
+      },
+
+      schedule() {
+        const c = this.cfg();
+        const beat = 60 / c.bpm, beats = c.beats || 4;
+        while (this.nextTime < this.ctx.currentTime + 0.4) {
+          const t = this.nextTime;
+          const pos = this.step % beats;
+          const bar = Math.floor(this.step / beats);
+          // 和弦（西式／義式）在每小節第一拍
+          if (c.chords && pos === 0) {
+            const ch = c.chords[bar % c.chords.length];
+            ch.forEach((s, i) => this.tone(c.root / 2 * Math.pow(2, s / 12), t + i * 0.04,
+              { decay: beat * beats * 0.9, vol: 0.055, attack: 0.08, partials: [[1, 1], [2, 0.2]], cutoff: 1800 }));
+          }
+          // 旋律：在音階上隨機漫步
+          if (Math.random() < (pos === 0 ? 0.9 : c.density)) {
+            const move = [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
+            this.lastIdx = Math.max(0, Math.min(c.scale.length - 1, this.lastIdx + move));
+            const f = c.root * Math.pow(2, c.scale[this.lastIdx] / 12);
+            this.note(c.inst, f, t, beat);
+          }
+          this.nextTime += beat;
+          this.step++;
+        }
+      },
+
+      async start() {
+        this.init();
+        if (this.ctx.state === 'suspended') await this.ctx.resume();
+        this.playing = true;
+        const t = this.ctx.currentTime;
+        this.master.gain.cancelScheduledValues(t);
+        this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.0001), t);
+        this.master.gain.linearRampToValueAtTime(0.5, t + 1.5);
+        this.nextTime = t + 0.1; this.step = 0;
+        this.startPad();
+        clearInterval(this.timer);
+        this.timer = setInterval(() => this.schedule(), 100);
+        updateMusicBtn();
+      },
+
+      stop() {
+        this.playing = false;
+        clearInterval(this.timer);
+        if (this.ctx) {
+          const t = this.ctx.currentTime;
+          this.master.gain.cancelScheduledValues(t);
+          this.master.gain.setValueAtTime(this.master.gain.value, t);
+          this.master.gain.linearRampToValueAtTime(0, t + 0.8);
+          this.stopPad();
+        }
+        updateMusicBtn();
+      },
+
+      restart() { this.stopPad(); this.lastIdx = 3; this.startPad(); }
+    };
+
+    function updateMusicBtn() {
+      const btn = document.getElementById('btnBgMusic');
+      if (!btn) return;
+      const name = THEMES[currentTheme] ? THEMES[currentTheme].name : '預設';
+      btn.setAttribute('aria-pressed', String(music.playing));
+      btn.title = music.playing ? `背景輕音樂：${name}風（點擊暫停）` : '背景輕音樂：關';
+      document.getElementById('bgMusicIcon').textContent = music.playing ? '⏸️' : '🎵';
+      btn.classList.toggle('bg-emerald-100', music.playing);
+      btn.classList.toggle('text-emerald-800', music.playing);
+    }
+
+    function setup() {
+      let saved = 'default';
+      try { saved = localStorage.getItem(THEME_KEY) || 'default'; } catch (e) {}
+      applyTheme(saved);
+
+      document.getElementById('cuisineThemeSelect').addEventListener('change', e => applyTheme(e.target.value));
+      document.getElementById('btnBgMusic').addEventListener('click', () => {
+        if (music.playing) music.stop(); else music.start();
+        try { localStorage.setItem(MUSIC_KEY, String(music.playing)); } catch (e) {}
+      });
+
+      // 瀏覽器規定需使用者互動後才能播放：若上次有開音樂，於第一次點擊頁面時自動續播
+      let wantMusic = false;
+      try { wantMusic = localStorage.getItem(MUSIC_KEY) === 'true'; } catch (e) {}
+      if (wantMusic) {
+        const resume = ev => {
+          if (ev.target.closest && ev.target.closest('#btnBgMusic')) return;
+          if (!music.playing) music.start();
+        };
+        document.addEventListener('pointerdown', resume, { once: true });
+      }
+      updateMusicBtn();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+    else setup();
+  })();
   </script>
 </body>
 </html>
