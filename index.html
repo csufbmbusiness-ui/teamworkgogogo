@@ -81,8 +81,9 @@
       opacity: 0.075;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(187, 247, 208, 0.85);
       box-shadow: 0 4px 20px -6px rgba(20, 83, 45, 0.08);
     }
@@ -121,13 +122,22 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight text-slate-900 flex items-center gap-2">
             食踐家 ZeroWaste Kitchen
-            <span class="text-xs bg-brand-100 text-brand-800 font-semibold px-2 py-0.5 rounded-full border border-brand-200">廚藝課專用</span>
+            <span data-roles="teacher student" class="text-xs bg-brand-100 text-brand-800 font-semibold px-2 py-0.5 rounded-full border border-brand-200">廚藝課專用</span>
           </h1>
           <p class="text-xs text-slate-500 hidden sm:block">食材善用分析與智能剩食減碳實踐儀表板</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end ml-auto">
+        <!-- 使用者身份 -->
+        <div class="flex items-center gap-1.5">
+          <label for="userRoleSelect" class="sr-only">選擇使用者身份</label>
+          <select id="userRoleSelect" title="選擇使用者身份" class="text-xs font-semibold text-slate-700 bg-white/80 border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer hover:bg-white focus:outline-none">
+            <option value="teacher">👩‍🏫 教師</option>
+            <option value="student">🧑‍🎓 學生</option>
+            <option value="public">🏠 一般民眾</option>
+          </select>
+        </div>
         <!-- 料理風格主題與背景輕音樂 -->
         <div class="flex items-center gap-1.5">
           <label for="cuisineThemeSelect" class="sr-only">選擇背景主題</label>
@@ -167,7 +177,7 @@
         <a href="#mealPlannerSection" data-nav-target="mealPlannerSection" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
           <span>📅</span> 零浪費菜單推薦
         </a>
-        <a href="#zwCoachSection" data-nav-target="zwCoachSection" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
+        <a href="#zwCoachSection" data-roles="teacher student" data-nav-target="zwCoachSection" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
           <span>🌿</span> 零浪費廚房教練
         </a>
       </div>
@@ -594,7 +604,7 @@
     </div>
 
     <!-- =====================================================================
-         ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
+         ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：本堂課或接下來 3 堂課）
          功能參考 clawic/skills 的 meal-planner 技能（MIT License）改寫為純前端版本
          ===================================================================== -->
     <section id="mealPlannerSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-5 scroll-mt-28" aria-labelledby="mealPlannerTitle">
@@ -604,7 +614,7 @@
             <i data-lucide="calendar-days" class="w-5 h-5 text-brand-600"></i>
             零浪費菜單推薦
           </h2>
-          <p class="text-xs text-slate-500 mt-1">先填好家中現有的食材和到期日，系統會推薦今天或接下來幾天的菜色，優先用掉快過期的食材，再整理出要補買的東西。</p>
+          <p class="text-xs text-slate-500 mt-1" data-text-public="先填好家中現有的食材、剩食和到期日，再選想要的料理風格，系統會推薦這一餐的菜色，優先用掉快過期的食材，再整理出要補買的東西。">先填好課堂現有的食材和到期日，再選想要的料理風格，系統會推薦這堂課或接下來幾堂課的菜色，優先用掉快過期的食材，再整理出要補買的東西。</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="mpBtnGenerate" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
@@ -625,20 +635,33 @@
             </h3>
             <div class="grid grid-cols-2 gap-2">
               <label class="text-[11px] font-medium text-slate-600">
-                用餐人數
+                <span data-text-public="用餐人數">小組人數</span>
                 <input id="mpServings" type="number" min="1" max="20" step="1" value="2" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
               </label>
               <label class="text-[11px] font-medium text-slate-600">
-                每餐預算（每人 NT$）
+                每道菜預算（每人 NT$）
                 <input id="mpBudget" type="number" min="0" step="10" value="80" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
               </label>
             </div>
             <label class="block text-[11px] font-medium text-slate-600">
               推薦範圍
               <select id="mpRange" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
-                <option value="1">今天（午餐、晚餐）</option>
-                <option value="3">接下來 3 天（6 餐）</option>
+                <option value="1" data-text-public="這一餐（2 道菜）">本堂課（2 道菜）</option>
+                <option value="3" data-roles="teacher">接下來 3 堂課（每週 1 堂，共 6 道菜）</option>
               </select>
+            </label>
+            <label class="block text-[11px] font-medium text-slate-600">
+              菜單風格
+              <select id="mpCuisine" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+                <option value="any">🌿 不限風格</option>
+                <option value="chinese">🏮 中式</option>
+                <option value="western">🍷 西式</option>
+                <option value="italian">🍝 義式</option>
+                <option value="southeast">🌴 南洋</option>
+                <option value="japanese">🌸 日式</option>
+                <option value="exotic">🌶️ 異國料理</option>
+              </select>
+              <span class="block mt-1 text-[10px] text-slate-400 font-normal">會跟右上角的背景主題一起切換；該風格的菜不夠時，會用其他風格補上並標示出來。</span>
             </label>
             <label class="block text-[11px] font-medium text-slate-600">
               飲食方式
@@ -666,7 +689,7 @@
           <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                <i data-lucide="refrigerator" class="w-4 h-4 text-brand-600"></i> 家中現有食材
+                <i data-lucide="refrigerator" class="w-4 h-4 text-brand-600"></i> <span data-text-public="家中現有食材與剩食">課堂現有食材</span>
               </h3>
               <span id="mpPantryCount" class="text-[11px] text-slate-500">0 項</span>
             </div>
@@ -724,25 +747,25 @@
     </section>
 
     <!-- Zero-Waste Kitchen Coach (from hermes-hq/plan-zero-waste-kitchen SKILL) -->
-    <section id="zwCoachSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-4 scroll-mt-28" aria-labelledby="zwCoachTitle">
+    <section id="zwCoachSection" data-roles="teacher student" class="glass-card rounded-2xl p-5 shadow-sm space-y-4 scroll-mt-28" aria-labelledby="zwCoachTitle">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h2 id="zwCoachTitle" class="text-xl font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="leaf" class="w-5 h-5 text-brand-600"></i>
             零浪費廚房教練
           </h2>
-          <p class="text-xs text-slate-500 mt-1">依你的家庭狀況產出「最大勝利、採買習慣、保存指南、邊角料/剩菜、每週 10 分鐘檢查」（內容對齊 plan-zero-waste-kitchen SKILL）。</p>
+          <p class="text-xs text-slate-500 mt-1">依你的學生小組狀況產出「最大勝利、採買習慣、保存指南、邊角料/剩菜、每週 10 分鐘檢查」（內容對齊 plan-zero-waste-kitchen SKILL）。</p>
         </div>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
           <label class="block text-[11px] font-medium text-slate-600">
-            家庭狀況（必填）
-            <textarea id="zwHousehold" rows="3" placeholder="例：2 人住套房，每週逛超市 1 次，平日下班煮，冰箱小、無冷凍櫃" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
+            學生小組狀況（必填）
+            <textarea id="zwHousehold" rows="3" placeholder="例：5 人一組，每週廚藝課 1 次（2 節），食材由老師統一採購，教室冰箱小、無冷凍櫃" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
           </label>
           <label class="block text-[11px] font-medium text-slate-600">
             常丟的東西與原因（選填）
-            <textarea id="zwCommonWaste" rows="2" placeholder="例：半袋沙拉葉軟掉、麵包發霉、剩菜忘在冰箱後面" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
+            <textarea id="zwCommonWaste" rows="2" placeholder="例：半袋沙拉葉軟掉、麵包發霉、上堂課剩的食材忘在教室冰箱後面" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
           </label>
           <div class="flex flex-wrap gap-2">
             <button id="zwBtnGenerate" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition">產生建議</button>
@@ -779,7 +802,7 @@
         <div>
           <h4 class="text-xs font-bold text-slate-800">食材分類冷凍儲備</h4>
           <p class="text-[11px] text-slate-500 mt-1 leading-normal">
-            常備「熬湯邊角料密封袋」於冷凍庫，每週累積至一鍋即可熬製週末家庭黃金高湯。
+            常備「熬湯邊角料密封袋」於冷凍庫，每週累積至一鍋即可熬製週末學生小組黃金高湯。
           </p>
         </div>
       </div>
@@ -801,6 +824,27 @@
     </footer>
 
   </main>
+
+  <!-- First-visit Role Picker -->
+  <div id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+      <div>
+        <h3 id="roleModalTitle" class="text-lg font-bold text-slate-900">歡迎使用食踐家！請問你是？</h3>
+        <p class="text-xs text-slate-500 mt-1">網頁會依你的身份顯示合適的功能，之後可以在右上角隨時切換。</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" data-pick-role="teacher" class="p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50 text-center transition">
+          <div class="text-2xl" aria-hidden="true">👩‍🏫</div><div class="text-sm font-bold text-slate-800 mt-1">教師</div><div class="text-[10px] text-slate-500">可規劃多堂課菜單</div>
+        </button>
+        <button type="button" data-pick-role="student" class="p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50 text-center transition">
+          <div class="text-2xl" aria-hidden="true">🧑‍🎓</div><div class="text-sm font-bold text-slate-800 mt-1">學生</div><div class="text-[10px] text-slate-500">課堂小組使用</div>
+        </button>
+        <button type="button" data-pick-role="public" class="p-3 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50 text-center transition">
+          <div class="text-2xl" aria-hidden="true">🏠</div><div class="text-sm font-bold text-slate-800 mt-1">一般民眾</div><div class="text-[10px] text-slate-500">家中剩食再利用</div>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Scrap Kitchen Cumulative Log Modal -->
   <div id="statsModal" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
@@ -1250,7 +1294,7 @@
             time: "15 分鐘",
             difficulty: "新手友善",
             tag: "一鍋到底",
-            description: "任何零碎的蔬菜碎、肉末與豆腐丁皆能融入麵糊，煎成金黃香脆的家庭和風煎餅。",
+            description: "任何零碎的蔬菜碎、肉末與豆腐丁皆能融入麵糊，煎成金黃香脆的家常和風煎餅。",
             steps: ["將所有剩餘蔬菜、肉類切成 1cm 丁狀，板豆腐用手捏成粗碎。", "打入一顆雞蛋、3 大匙中筋麵粉與少許水，攪拌成濃稠麵糊。", "平底鍋熱油倒入麵糊整形成圓餅，小火煎至兩面焦脆，刷上醬汁即可。"]
           },
           {
@@ -1276,7 +1320,7 @@
           {
             icon: "check-circle",
             title: "每週訂定清冰箱料理日",
-            desc: "固定在採買新食材前夕（如週五晚間）排定「零剩食清爽餐」，杜絕冰箱底層食材過期悲劇。"
+            desc: "固定在採買新食材前的那堂課排定「零剩食清爽餐」，杜絕冰箱底層食材過期悲劇。"
           }
         ],
         preservationChartData: [
@@ -1674,7 +1718,7 @@
         }).join('\n')}\n\n提醒：請先確認過敏原與冰箱食材的新鮮度，再依用餐人數調整份量。`;
       }
 
-      return '請告訴我你手邊有的食材、想學的料理風格（台式／義式／法式／墨西哥），或飲食限制，例如：「有番茄和雞蛋，20 分鐘內完成」或「教我法式鍋底醬汁」。';
+      return '請告訴我可用食材、料理風格（台式／義式／法式／墨西哥）、小組人數或過敏原，例如：「有番茄和雞蛋，20 分鐘內完成」或「教我法式鍋底醬汁」。';
     }
 
     let lastFocusedElement = null;
@@ -2743,12 +2787,13 @@
     }
   
     /* =====================================================================
-       ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
+       ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：本堂課或接下來 3 堂課）
        規劃邏輯參考 clawic/skills 的 meal-planner 技能（MIT License, © Ivan G. Davila）
        全部在瀏覽器內計算，資料存在 localStorage，不需要後端或 API。
        ===================================================================== */
     const MP_STORAGE_KEY = 'zerowaste_meal_planner';
-    const MP_SLOTS = ['午餐', '晚餐'];
+    const MP_SLOTS = ['第 1 道', '第 2 道'];
+    const MP_CLASS_INTERVAL = 7; // 每堂課相隔天數（預設每週 1 堂）
     const MP_CATS = {
       veg: { label: '蔬菜水果', icon: '🥬' },
       protein: { label: '肉品海鮮', icon: '🍗' },
@@ -2769,114 +2814,201 @@
     ];
     // 每道菜的份量與價格都是「1 人份」；p = 估計價格 (NT$)；a = 現有食材比對用的別名
     const MP_RECIPES = [
-      { id: 'tomato-egg', name: '番茄炒蛋＋白飯', time: 15, tags: ['egg'], ing: [
+      { id: 'tomato-egg', name: '番茄炒蛋＋白飯', cuisine: 'chinese', time: 15, tags: ['egg'], ing: [
         { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
         { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'scrap-noodle', name: '蔬菜皮高湯湯麵', time: 40, batch: true, scrap: true, tags: ['gluten'], ing: [
+      { id: 'scrap-noodle', name: '蔬菜皮高湯湯麵', cuisine: 'chinese', time: 40, batch: true, scrap: true, tags: ['gluten'], ing: [
         { n: '蔬菜邊角料', c: 'veg', q: 150, u: 'g', p: 0, a: ['邊角', '菜皮', '蔬菜皮', '切邊', '剩菜', '果皮'] },
         { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }, { n: '青江菜', c: 'veg', q: 80, u: 'g', p: 8, a: ['小白菜', '青菜'] }] },
-      { id: 'stem-egg', name: '菜梗炒蛋＋白飯', time: 15, scrap: true, tags: ['egg'], ing: [
+      { id: 'stem-egg', name: '菜梗炒蛋＋白飯', cuisine: 'chinese', time: 15, scrap: true, tags: ['egg'], ing: [
         { n: '菜梗', c: 'veg', q: 100, u: 'g', p: 0, a: ['梗', '菜莖'] }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
         { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'chicken-congee', name: '雞骨高湯鹹粥', time: 60, batch: true, scrap: true, tags: ['chicken'], ing: [
+      { id: 'chicken-congee', name: '雞骨高湯鹹粥', cuisine: 'chinese', time: 60, batch: true, scrap: true, tags: ['chicken'], ing: [
         { n: '雞骨架', c: 'protein', q: 150, u: 'g', p: 15, a: ['雞骨', '雞架'] }, { n: '白米', c: 'staple', q: 60, u: 'g', p: 4, a: ['糙米'] },
         { n: '紅蘿蔔', c: 'veg', q: 40, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
-      { id: 'cabbage-pork', name: '高麗菜炒肉絲＋白飯', time: 20, tags: ['pork'], ing: [
+      { id: 'cabbage-pork', name: '高麗菜炒肉絲＋白飯', cuisine: 'chinese', time: 20, tags: ['pork'], ing: [
         { n: '高麗菜', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '豬肉絲', c: 'protein', q: 80, u: 'g', p: 24, a: ['豬肉'] },
         { n: '紅蘿蔔', c: 'veg', q: 30, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'mapo-tofu', name: '麻婆豆腐＋白飯', time: 20, tags: ['pork', 'soy'], ing: [
+      { id: 'mapo-tofu', name: '麻婆豆腐＋白飯', cuisine: 'chinese', time: 20, tags: ['pork', 'soy'], ing: [
         { n: '板豆腐', c: 'eggsoy', q: 150, u: 'g', p: 12, a: ['豆腐'] }, { n: '豬絞肉', c: 'protein', q: 60, u: 'g', p: 18, a: ['絞肉'] },
         { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }, { n: '豆瓣醬', c: 'dry', q: 15, u: 'g', p: 3 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'veg-curry', name: '蔬菜咖哩飯', time: 35, batch: true, tags: ['gluten'], ing: [
+      { id: 'veg-curry', name: '蔬菜咖哩飯', cuisine: 'japanese', time: 35, batch: true, tags: ['gluten'], ing: [
         { n: '馬鈴薯', c: 'veg', q: 100, u: 'g', p: 8 }, { n: '紅蘿蔔', c: 'veg', q: 60, u: 'g', p: 5, a: ['胡蘿蔔'] },
         { n: '洋蔥', c: 'veg', q: 60, u: 'g', p: 5 }, { n: '咖哩塊', c: 'dry', q: 25, u: 'g', p: 10, a: ['咖哩'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'chicken-curry', name: '雞肉咖哩飯', time: 40, batch: true, tags: ['chicken', 'gluten'], ing: [
+      { id: 'chicken-curry', name: '雞肉咖哩飯', cuisine: 'japanese', time: 40, batch: true, tags: ['chicken', 'gluten'], ing: [
         { n: '去骨雞腿肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['雞腿', '雞肉'] }, { n: '馬鈴薯', c: 'veg', q: 80, u: 'g', p: 6 },
         { n: '紅蘿蔔', c: 'veg', q: 50, u: 'g', p: 4, a: ['胡蘿蔔'] }, { n: '洋蔥', c: 'veg', q: 60, u: 'g', p: 5 },
         { n: '咖哩塊', c: 'dry', q: 25, u: 'g', p: 10, a: ['咖哩'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'leftover-rice', name: '剩飯什錦炒飯', time: 15, scrap: true, tags: ['egg'], ing: [
+      { id: 'leftover-rice', name: '剩飯什錦炒飯', cuisine: 'chinese', time: 15, scrap: true, tags: ['egg'], ing: [
         { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
         { n: '冷凍三色豆', c: 'veg', q: 50, u: 'g', p: 6, a: ['三色豆', '玉米', '青豆'] }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
-      { id: 'salmon', name: '香煎鮭魚佐花椰菜', time: 20, tags: ['fish'], ing: [
+      { id: 'salmon', name: '香煎鮭魚佐花椰菜', cuisine: 'western', time: 20, tags: ['fish'], ing: [
         { n: '鮭魚', c: 'protein', q: 120, u: 'g', p: 60, a: ['鮭'] }, { n: '綠花椰菜', c: 'veg', q: 100, u: 'g', p: 12, a: ['花椰菜', '青花菜'] },
         { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'broccoli-soup', name: '花椰菜梗濃湯＋吐司', time: 30, scrap: true, tags: ['dairy', 'gluten'], ing: [
+      { id: 'broccoli-soup', name: '花椰菜梗濃湯＋吐司', cuisine: 'western', time: 30, scrap: true, tags: ['dairy', 'gluten'], ing: [
         { n: '花椰菜梗', c: 'veg', q: 150, u: 'g', p: 0, a: ['花椰菜', '青花菜', '梗'] }, { n: '馬鈴薯', c: 'veg', q: 80, u: 'g', p: 6 },
         { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '牛奶', c: 'eggsoy', q: 150, u: 'ml', p: 9, a: ['鮮奶'] }, { n: '吐司', c: 'staple', q: 2, u: '片', p: 8 }] },
-      { id: 'three-cup-mushroom', name: '三杯杏鮑菇＋白飯', time: 20, tags: [], ing: [
+      { id: 'three-cup-mushroom', name: '三杯杏鮑菇＋白飯', cuisine: 'chinese', time: 20, tags: [], ing: [
         { n: '杏鮑菇', c: 'veg', q: 150, u: 'g', p: 18, a: ['菇'] }, { n: '九層塔', c: 'veg', q: 10, u: 'g', p: 3 },
         { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'beef-noodle', name: '番茄牛肉麵', time: 90, batch: true, tags: ['beef', 'gluten'], ing: [
+      { id: 'beef-noodle', name: '番茄牛肉麵', cuisine: 'chinese', time: 90, batch: true, tags: ['beef', 'gluten'], ing: [
         { n: '牛腱', c: 'protein', q: 120, u: 'g', p: 60, a: ['牛肉'] }, { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 },
         { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }] },
-      { id: 'braised-pork', name: '滷肉飯＋燙地瓜葉', time: 60, batch: true, tags: ['pork'], ing: [
+      { id: 'braised-pork', name: '滷肉飯＋燙地瓜葉', cuisine: 'chinese', time: 60, batch: true, tags: ['pork'], ing: [
         { n: '豬絞肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['絞肉', '五花'] }, { n: '紅蔥頭', c: 'veg', q: 10, u: 'g', p: 3 },
         { n: '地瓜葉', c: 'veg', q: 100, u: 'g', p: 8, a: ['青菜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'shrimp-egg', name: '蝦仁炒蛋＋白飯', time: 15, tags: ['shellfish', 'egg'], ing: [
+      { id: 'shrimp-egg', name: '蝦仁炒蛋＋白飯', cuisine: 'chinese', time: 15, tags: ['shellfish', 'egg'], ing: [
         { n: '蝦仁', c: 'protein', q: 80, u: 'g', p: 35, a: ['蝦'] }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
         { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'water-spinach-egg', name: '蒜炒空心菜＋荷包蛋飯', time: 15, tags: ['egg'], ing: [
+      { id: 'water-spinach-egg', name: '蒜炒空心菜＋荷包蛋飯', cuisine: 'chinese', time: 15, tags: ['egg'], ing: [
         { n: '空心菜', c: 'veg', q: 150, u: 'g', p: 12, a: ['青菜'] }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
         { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'soymilk-pot', name: '豆漿蔬菜鍋', time: 25, tags: ['soy'], ing: [
+      { id: 'soymilk-pot', name: '豆漿蔬菜鍋', cuisine: 'chinese', time: 25, tags: ['soy'], ing: [
         { n: '無糖豆漿', c: 'eggsoy', q: 300, u: 'ml', p: 15, a: ['豆漿'] }, { n: '大白菜', c: 'veg', q: 150, u: 'g', p: 10, a: ['白菜'] },
         { n: '板豆腐', c: 'eggsoy', q: 100, u: 'g', p: 8, a: ['豆腐'] }, { n: '金針菇', c: 'veg', q: 50, u: 'g', p: 8, a: ['菇'] }] },
-      { id: 'banana-pancake', name: '熟香蕉燕麥鬆餅', time: 20, scrap: true, tags: ['egg', 'dairy', 'gluten'], ing: [
+      { id: 'banana-pancake', name: '熟香蕉燕麥鬆餅', cuisine: 'western', time: 20, scrap: true, tags: ['egg', 'dairy', 'gluten'], ing: [
         { n: '熟透香蕉', c: 'veg', q: 1, u: '根', p: 8, a: ['香蕉'] }, { n: '燕麥片', c: 'staple', q: 50, u: 'g', p: 6, a: ['燕麥'] },
         { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '牛奶', c: 'eggsoy', q: 50, u: 'ml', p: 3, a: ['鮮奶'] }] },
-      { id: 'carrot-kinpira', name: '紅蘿蔔皮金平牛蒡＋白飯', time: 20, scrap: true, tags: [], ing: [
+      { id: 'carrot-kinpira', name: '紅蘿蔔皮金平牛蒡＋白飯', cuisine: 'japanese', time: 20, scrap: true, tags: [], ing: [
         { n: '紅蘿蔔', c: 'veg', q: 120, u: 'g', p: 8, a: ['胡蘿蔔', '蘿蔔皮'] }, { n: '牛蒡', c: 'veg', q: 80, u: 'g', p: 10 },
         { n: '白芝麻', c: 'dry', q: 5, u: 'g', p: 2, a: ['芝麻'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'oyakodon', name: '親子丼（雞肉洋蔥蓋飯）', time: 20, tags: ['chicken', 'egg'], ing: [
+      { id: 'oyakodon', name: '親子丼（雞肉洋蔥蓋飯）', cuisine: 'japanese', time: 20, tags: ['chicken', 'egg'], ing: [
         { n: '去骨雞腿肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['雞腿', '雞肉'] }, { n: '洋蔥', c: 'veg', q: 80, u: 'g', p: 6 },
         { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'mackerel-radish', name: '鯖魚燉白蘿蔔＋白飯', time: 30, tags: ['fish'], ing: [
+      { id: 'mackerel-radish', name: '鯖魚燉白蘿蔔＋白飯', cuisine: 'japanese', time: 30, tags: ['fish'], ing: [
         { n: '鯖魚', c: 'protein', q: 100, u: 'g', p: 35 }, { n: '白蘿蔔', c: 'veg', q: 150, u: 'g', p: 8, a: ['蘿蔔'] },
         { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'radish-leaf-tofu', name: '蘿蔔葉炒豆干＋白飯', time: 15, scrap: true, tags: ['soy'], ing: [
+      { id: 'radish-leaf-tofu', name: '蘿蔔葉炒豆干＋白飯', cuisine: 'chinese', time: 15, scrap: true, tags: ['soy'], ing: [
         { n: '蘿蔔葉', c: 'veg', q: 100, u: 'g', p: 0, a: ['菜葉'] }, { n: '豆干', c: 'eggsoy', q: 80, u: 'g', p: 10 },
         { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'pumpkin-vermicelli', name: '南瓜炒米粉', time: 25, tags: [], ing: [
+      { id: 'pumpkin-vermicelli', name: '南瓜炒米粉', cuisine: 'chinese', time: 25, tags: [], ing: [
         { n: '南瓜', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '米粉', c: 'staple', q: 60, u: 'g', p: 8 },
         { n: '乾香菇', c: 'dry', q: 10, u: 'g', p: 6, a: ['香菇'] }, { n: '高麗菜', c: 'veg', q: 80, u: 'g', p: 6 }] },
-      { id: 'veg-eggroll', name: '高麗菜蔬菜蛋餅', time: 15, tags: ['egg', 'gluten'], ing: [
+      { id: 'veg-eggroll', name: '高麗菜蔬菜蛋餅', cuisine: 'chinese', time: 15, tags: ['egg', 'gluten'], ing: [
         { n: '蛋餅皮', c: 'staple', q: 2, u: '張', p: 12 }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
         { n: '高麗菜', c: 'veg', q: 60, u: 'g', p: 5 }, { n: '紅蘿蔔', c: 'veg', q: 20, u: 'g', p: 2, a: ['胡蘿蔔'] }] },
-      { id: 'pepper-beef', name: '青椒炒牛肉＋白飯', time: 20, tags: ['beef'], ing: [
+      { id: 'pepper-beef', name: '青椒炒牛肉＋白飯', cuisine: 'chinese', time: 20, tags: ['beef'], ing: [
         { n: '牛肉片', c: 'protein', q: 100, u: 'g', p: 45, a: ['牛肉'] }, { n: '青椒', c: 'veg', q: 100, u: 'g', p: 10, a: ['甜椒'] },
         { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'chicken-cucumber', name: '涼拌雞絲小黃瓜＋白飯', time: 25, tags: ['chicken'], ing: [
+      { id: 'chicken-cucumber', name: '涼拌雞絲小黃瓜＋白飯', cuisine: 'chinese', time: 25, tags: ['chicken'], ing: [
         { n: '雞胸肉', c: 'protein', q: 100, u: 'g', p: 22, a: ['雞肉'] }, { n: '小黃瓜', c: 'veg', q: 120, u: 'g', p: 10, a: ['黃瓜'] },
         { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'eggplant-tofu', name: '塔香茄子豆腐＋白飯', time: 20, tags: ['soy'], ing: [
+      { id: 'eggplant-tofu', name: '塔香茄子豆腐＋白飯', cuisine: 'chinese', time: 20, tags: ['soy'], ing: [
         { n: '茄子', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '板豆腐', c: 'eggsoy', q: 100, u: 'g', p: 8, a: ['豆腐'] },
         { n: '九層塔', c: 'veg', q: 10, u: 'g', p: 3 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'sesame-noodle', name: '花生醬涼麵', time: 15, tags: ['gluten', 'peanut', 'egg'], ing: [
+      { id: 'sesame-noodle', name: '花生醬涼麵', cuisine: 'chinese', time: 15, tags: ['gluten', 'peanut', 'egg'], ing: [
         { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }, { n: '小黃瓜', c: 'veg', q: 80, u: 'g', p: 6, a: ['黃瓜'] },
         { n: '紅蘿蔔', c: 'veg', q: 30, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '花生醬', c: 'dry', q: 20, u: 'g', p: 6 }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }] },
-      { id: 'clam-loofah', name: '蛤蜊絲瓜＋白飯', time: 15, tags: ['shellfish'], ing: [
+      { id: 'clam-loofah', name: '蛤蜊絲瓜＋白飯', cuisine: 'chinese', time: 15, tags: ['shellfish'], ing: [
         { n: '蛤蜊', c: 'protein', q: 150, u: 'g', p: 35 }, { n: '絲瓜', c: 'veg', q: 200, u: 'g', p: 20 },
         { n: '薑', c: 'veg', q: 10, u: 'g', p: 2 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'veg-gratin', name: '起司焗烤剩餘蔬菜', time: 30, scrap: true, tags: ['dairy'], ing: [
+      { id: 'veg-gratin', name: '起司焗烤剩餘蔬菜', cuisine: 'western', time: 30, scrap: true, tags: ['dairy'], ing: [
         { n: '剩餘蔬菜', c: 'veg', q: 200, u: 'g', p: 0, a: ['剩菜', '邊角', '蔬菜'] }, { n: '馬鈴薯', c: 'veg', q: 100, u: 'g', p: 8 },
         { n: '起司絲', c: 'eggsoy', q: 40, u: 'g', p: 15, a: ['起司', '乳酪'] }] }
 ,
-      { id: 'tomato-tofu-noodle', name: '番茄豆腐湯麵', time: 20, tags: ['soy', 'gluten'], ing: [
+      { id: 'tomato-tofu-noodle', name: '番茄豆腐湯麵', cuisine: 'chinese', time: 20, tags: ['soy', 'gluten'], ing: [
         { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 }, { n: '板豆腐', c: 'eggsoy', q: 100, u: 'g', p: 8, a: ['豆腐'] },
         { n: '麵條', c: 'staple', q: 100, u: 'g', p: 10, a: ['麵'] }, { n: '青江菜', c: 'veg', q: 80, u: 'g', p: 8, a: ['小白菜', '青菜'] }] },
-      { id: 'cabbage-rice', name: '香菇高麗菜飯', time: 30, batch: true, tags: [], ing: [
+      { id: 'cabbage-rice', name: '香菇高麗菜飯', cuisine: 'chinese', time: 30, batch: true, tags: [], ing: [
         { n: '高麗菜', c: 'veg', q: 150, u: 'g', p: 12 }, { n: '乾香菇', c: 'dry', q: 10, u: 'g', p: 6, a: ['香菇'] },
         { n: '紅蘿蔔', c: 'veg', q: 40, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
-      { id: 'veg-udon', name: '什錦蔬菜炒烏龍麵', time: 15, tags: ['gluten'], ing: [
+      { id: 'veg-udon', name: '什錦蔬菜炒烏龍麵', cuisine: 'japanese', time: 15, tags: ['gluten'], ing: [
         { n: '烏龍麵', c: 'staple', q: 1, u: '包', p: 15 }, { n: '高麗菜', c: 'veg', q: 100, u: 'g', p: 8 },
         { n: '紅蘿蔔', c: 'veg', q: 30, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }] },
-      { id: 'edamame-rice', name: '毛豆玉米剩飯炒飯', time: 15, scrap: true, tags: ['soy'], ing: [
+      { id: 'edamame-rice', name: '毛豆玉米剩飯炒飯', cuisine: 'chinese', time: 15, scrap: true, tags: ['soy'], ing: [
         { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '毛豆', c: 'eggsoy', q: 60, u: 'g', p: 8 },
         { n: '玉米粒', c: 'veg', q: 50, u: 'g', p: 6, a: ['玉米'] }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
-      { id: 'sweet-potato-congee', name: '地瓜糙米粥＋燙青菜', time: 40, batch: true, tags: [], ing: [
+      { id: 'sweet-potato-congee', name: '地瓜糙米粥＋燙青菜', cuisine: 'chinese', time: 40, batch: true, tags: [], ing: [
         { n: '地瓜', c: 'veg', q: 120, u: 'g', p: 8, a: ['番薯'] }, { n: '糙米', c: 'staple', q: 60, u: 'g', p: 5 },
-        { n: '地瓜葉', c: 'veg', q: 100, u: 'g', p: 8, a: ['青菜'] }] }
+        { n: '地瓜葉', c: 'veg', q: 100, u: 'g', p: 8, a: ['青菜'] }] },
+
+      // ---- 西式 ----
+      { id: 'we-roast-chicken-peel', name: '烤雞腿佐馬鈴薯皮脆片', cuisine: 'western', time: 40, scrap: true, tags: ['chicken'], ing: [
+        { n: '帶骨雞腿', c: 'protein', q: 150, u: 'g', p: 40, a: ['雞腿', '雞肉'] }, { n: '馬鈴薯', c: 'veg', q: 150, u: 'g', p: 10, a: ['馬鈴薯皮'] },
+        { n: '綠花椰菜', c: 'veg', q: 80, u: 'g', p: 10, a: ['花椰菜', '青花菜'] }, { n: '橄欖油', c: 'dry', q: 15, u: 'ml', p: 4 }] },
+      { id: 'we-bread-pudding', name: '剩吐司麵包布丁', cuisine: 'western', time: 35, scrap: true, tags: ['egg', 'dairy', 'gluten'], ing: [
+        { n: '隔夜吐司', c: 'staple', q: 3, u: '片', p: 0, a: ['吐司', '麵包', '吐司邊'] }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] },
+        { n: '牛奶', c: 'eggsoy', q: 150, u: 'ml', p: 9, a: ['鮮奶'] }, { n: '熟透香蕉', c: 'veg', q: 1, u: '根', p: 8, a: ['香蕉'] }] },
+      { id: 'we-pumpkin-soup', name: '連皮南瓜濃湯＋吐司', cuisine: 'western', time: 30, scrap: true, batch: true, tags: ['dairy', 'gluten'], ing: [
+        { n: '南瓜', c: 'veg', q: 200, u: 'g', p: 15, a: ['南瓜皮'] }, { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 },
+        { n: '牛奶', c: 'eggsoy', q: 100, u: 'ml', p: 6, a: ['鮮奶'] }, { n: '吐司', c: 'staple', q: 2, u: '片', p: 8, a: ['麵包'] }] },
+
+      // ---- 義式 ----
+      { id: 'it-leaf-pesto', name: '菜葉青醬義大利麵', cuisine: 'italian', time: 20, scrap: true, tags: ['gluten', 'dairy'], ing: [
+        { n: '義大利麵', c: 'staple', q: 100, u: 'g', p: 12, a: ['麵', 'pasta'] }, { n: '蔬菜葉邊角', c: 'veg', q: 60, u: 'g', p: 0, a: ['菜葉', '蘿蔔葉', '九層塔', '邊角'] },
+        { n: '大蒜', c: 'veg', q: 5, u: 'g', p: 2, a: ['蒜'] }, { n: '起司粉', c: 'eggsoy', q: 10, u: 'g', p: 6, a: ['起司', '乳酪'] }, { n: '橄欖油', c: 'dry', q: 15, u: 'ml', p: 4 }] },
+      { id: 'it-ribollita', name: '托斯卡尼剩麵包蔬菜湯', cuisine: 'italian', time: 40, scrap: true, batch: true, tags: ['gluten'], ing: [
+        { n: '隔夜吐司', c: 'staple', q: 2, u: '片', p: 0, a: ['吐司', '麵包', '吐司邊'] }, { n: '高麗菜', c: 'veg', q: 100, u: 'g', p: 8 },
+        { n: '紅蘿蔔', c: 'veg', q: 40, u: 'g', p: 3, a: ['胡蘿蔔'] }, { n: '番茄', c: 'veg', q: 100, u: 'g', p: 10 }, { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }] },
+      { id: 'it-scrap-risotto', name: '蔬菜邊角高湯燉飯', cuisine: 'italian', time: 35, scrap: true, tags: ['dairy'], ing: [
+        { n: '蔬菜邊角料', c: 'veg', q: 150, u: 'g', p: 0, a: ['邊角', '菜皮', '蔬菜皮', '切邊', '剩菜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] },
+        { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '起司粉', c: 'eggsoy', q: 10, u: 'g', p: 6, a: ['起司', '乳酪'] }] },
+      { id: 'it-frittata', name: '義式剩菜烘蛋', cuisine: 'italian', time: 20, scrap: true, tags: ['egg', 'dairy'], ing: [
+        { n: '剩餘蔬菜', c: 'veg', q: 150, u: 'g', p: 0, a: ['剩菜', '邊角', '蔬菜'] }, { n: '雞蛋', c: 'eggsoy', q: 3, u: '顆', p: 18, a: ['蛋'] },
+        { n: '起司絲', c: 'eggsoy', q: 20, u: 'g', p: 8, a: ['起司', '乳酪'] }, { n: '馬鈴薯', c: 'veg', q: 80, u: 'g', p: 6 }] },
+      { id: 'it-bolognese', name: '番茄肉醬義大利麵', cuisine: 'italian', time: 35, batch: true, tags: ['pork', 'gluten'], ing: [
+        { n: '豬絞肉', c: 'protein', q: 80, u: 'g', p: 24, a: ['絞肉'] }, { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 },
+        { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '義大利麵', c: 'staple', q: 100, u: 'g', p: 12, a: ['麵', 'pasta'] }] },
+      { id: 'it-panzanella', name: '番茄剩麵包沙拉', cuisine: 'italian', time: 15, scrap: true, tags: ['gluten'], ing: [
+        { n: '隔夜吐司', c: 'staple', q: 2, u: '片', p: 0, a: ['吐司', '麵包', '吐司邊'] }, { n: '番茄', c: 'veg', q: 150, u: 'g', p: 15 },
+        { n: '小黃瓜', c: 'veg', q: 80, u: 'g', p: 6, a: ['黃瓜'] }, { n: '洋蔥', c: 'veg', q: 30, u: 'g', p: 3 }, { n: '橄欖油', c: 'dry', q: 15, u: 'ml', p: 4 }] },
+
+      // ---- 南洋 ----
+      { id: 'sea-pineapple-rice', name: '泰式鳳梨剩飯炒飯', cuisine: 'southeast', time: 15, scrap: true, tags: ['egg'], ing: [
+        { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '鳳梨', c: 'veg', q: 80, u: 'g', p: 10, a: ['鳳梨心'] },
+        { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '洋蔥', c: 'veg', q: 30, u: 'g', p: 3 }] },
+      { id: 'sea-green-curry', name: '綠咖哩雞＋白飯', cuisine: 'southeast', time: 30, batch: true, tags: ['chicken'], ing: [
+        { n: '去骨雞腿肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['雞腿', '雞肉'] }, { n: '茄子', c: 'veg', q: 80, u: 'g', p: 8 },
+        { n: '椰奶', c: 'dry', q: 100, u: 'ml', p: 15 }, { n: '綠咖哩醬', c: 'dry', q: 15, u: 'g', p: 8, a: ['咖哩醬'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'sea-pho', name: '雞骨高湯越南河粉', cuisine: 'southeast', time: 60, scrap: true, batch: true, tags: ['chicken'], ing: [
+        { n: '雞骨架', c: 'protein', q: 150, u: 'g', p: 15, a: ['雞骨', '雞架'] }, { n: '河粉', c: 'staple', q: 100, u: 'g', p: 12, a: ['粿條'] },
+        { n: '豆芽菜', c: 'veg', q: 50, u: 'g', p: 4, a: ['豆芽'] }, { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '九層塔', c: 'veg', q: 5, u: 'g', p: 2 }] },
+      { id: 'sea-krapao', name: '泰式打拋豬飯', cuisine: 'southeast', time: 15, tags: ['pork', 'egg'], ing: [
+        { n: '豬絞肉', c: 'protein', q: 100, u: 'g', p: 30, a: ['絞肉'] }, { n: '九層塔', c: 'veg', q: 15, u: 'g', p: 4 },
+        { n: '番茄', c: 'veg', q: 60, u: 'g', p: 6 }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'sea-gado-gado', name: '印尼加多加多溫沙拉', cuisine: 'southeast', time: 25, tags: ['soy', 'egg', 'peanut'], ing: [
+        { n: '高麗菜', c: 'veg', q: 80, u: 'g', p: 6 }, { n: '豆芽菜', c: 'veg', q: 50, u: 'g', p: 4, a: ['豆芽'] },
+        { n: '板豆腐', c: 'eggsoy', q: 80, u: 'g', p: 6, a: ['豆腐'] }, { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] },
+        { n: '馬鈴薯', c: 'veg', q: 80, u: 'g', p: 6 }, { n: '花生醬', c: 'dry', q: 20, u: 'g', p: 6 }] },
+      { id: 'sea-stem-salad', name: '泰式涼拌花椰菜梗＋白飯', cuisine: 'southeast', time: 15, scrap: true, tags: ['peanut'], ing: [
+        { n: '花椰菜梗', c: 'veg', q: 150, u: 'g', p: 0, a: ['花椰菜', '青花菜', '梗', '菜梗'] }, { n: '番茄', c: 'veg', q: 60, u: 'g', p: 6 },
+        { n: '檸檬', c: 'veg', q: 0.5, u: '顆', p: 5 }, { n: '花生', c: 'dry', q: 10, u: 'g', p: 3 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+
+      // ---- 日式 ----
+      { id: 'jp-salmon-chazuke', name: '鮭魚邊角茶泡飯', cuisine: 'japanese', time: 15, scrap: true, tags: ['fish'], ing: [
+        { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '鮭魚', c: 'protein', q: 60, u: 'g', p: 25, a: ['鮭', '鮭魚邊'] },
+        { n: '海苔', c: 'dry', q: 2, u: 'g', p: 3 }, { n: '青蔥', c: 'veg', q: 5, u: 'g', p: 2, a: ['蔥'] }] },
+      { id: 'jp-miso-soup', name: '邊角蔬菜味噌湯＋飯糰', cuisine: 'japanese', time: 20, scrap: true, tags: ['soy'], ing: [
+        { n: '蔬菜邊角料', c: 'veg', q: 100, u: 'g', p: 0, a: ['邊角', '菜皮', '蔬菜皮', '切邊', '剩菜'] }, { n: '味噌', c: 'dry', q: 20, u: 'g', p: 5 },
+        { n: '板豆腐', c: 'eggsoy', q: 80, u: 'g', p: 6, a: ['豆腐'] }, { n: '白米', c: 'staple', q: 100, u: 'g', p: 6, a: ['糙米'] }] },
+      { id: 'jp-okonomiyaki', name: '高麗菜心大阪燒', cuisine: 'japanese', time: 20, scrap: true, tags: ['gluten', 'egg', 'pork'], ing: [
+        { n: '高麗菜', c: 'veg', q: 150, u: 'g', p: 10, a: ['高麗菜心', '高麗菜梗'] }, { n: '麵粉', c: 'staple', q: 50, u: 'g', p: 4 },
+        { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '豬肉片', c: 'protein', q: 50, u: 'g', p: 15, a: ['豬肉'] }] },
+
+      // ---- 異國料理（韓、墨、印、北非）----
+      { id: 'ex-kimchi-rice', name: '韓式泡菜剩飯炒飯', cuisine: 'exotic', time: 15, scrap: true, tags: ['egg'], ing: [
+        { n: '隔夜白飯', c: 'staple', q: 200, u: 'g', p: 6, a: ['剩飯', '白飯', '冷飯'] }, { n: '泡菜', c: 'veg', q: 80, u: 'g', p: 15 },
+        { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '青蔥', c: 'veg', q: 10, u: 'g', p: 3, a: ['蔥'] }] },
+      { id: 'ex-bibimbap', name: '剩菜韓式拌飯', cuisine: 'exotic', time: 15, scrap: true, tags: ['egg'], ing: [
+        { n: '剩餘蔬菜', c: 'veg', q: 150, u: 'g', p: 0, a: ['剩菜', '邊角', '蔬菜'] }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] },
+        { n: '雞蛋', c: 'eggsoy', q: 1, u: '顆', p: 6, a: ['蛋'] }, { n: '韓式辣醬', c: 'dry', q: 15, u: 'g', p: 5 }] },
+      { id: 'ex-quesadilla', name: '墨西哥剩菜起司薄餅', cuisine: 'exotic', time: 15, scrap: true, tags: ['gluten', 'dairy'], ing: [
+        { n: '剩餘蔬菜', c: 'veg', q: 100, u: 'g', p: 0, a: ['剩菜', '邊角', '蔬菜'] }, { n: '墨西哥餅皮', c: 'staple', q: 2, u: '張', p: 20, a: ['餅皮'] },
+        { n: '起司絲', c: 'eggsoy', q: 40, u: 'g', p: 15, a: ['起司', '乳酪'] }, { n: '洋蔥', c: 'veg', q: 30, u: 'g', p: 3 }] },
+      { id: 'ex-chana-masala', name: '印度鷹嘴豆咖哩＋白飯', cuisine: 'exotic', time: 35, batch: true, tags: [], ing: [
+        { n: '鷹嘴豆（罐頭）', c: 'dry', q: 120, u: 'g', p: 20, a: ['鷹嘴豆'] }, { n: '番茄', c: 'veg', q: 100, u: 'g', p: 10 },
+        { n: '洋蔥', c: 'veg', q: 60, u: 'g', p: 5 }, { n: '咖哩粉', c: 'dry', q: 5, u: 'g', p: 3 }, { n: '白米', c: 'staple', q: 80, u: 'g', p: 5, a: ['糙米'] }] },
+      { id: 'ex-shakshuka', name: '北非番茄燉蛋＋吐司', cuisine: 'exotic', time: 25, scrap: true, tags: ['egg', 'gluten'], ing: [
+        { n: '番茄', c: 'veg', q: 200, u: 'g', p: 20, a: ['熟番茄'] }, { n: '甜椒', c: 'veg', q: 80, u: 'g', p: 10, a: ['青椒', '彩椒'] },
+        { n: '洋蔥', c: 'veg', q: 50, u: 'g', p: 4 }, { n: '雞蛋', c: 'eggsoy', q: 2, u: '顆', p: 12, a: ['蛋'] }, { n: '吐司', c: 'staple', q: 2, u: '片', p: 8, a: ['麵包'] }] },
+      { id: 'ex-beef-taco', name: '墨西哥牛肉塔可', cuisine: 'exotic', time: 20, tags: ['beef', 'gluten'], ing: [
+        { n: '牛絞肉', c: 'protein', q: 100, u: 'g', p: 40, a: ['牛肉', '絞肉'] }, { n: '墨西哥餅皮', c: 'staple', q: 2, u: '張', p: 20, a: ['餅皮'] },
+        { n: '番茄', c: 'veg', q: 60, u: 'g', p: 6 }, { n: '高麗菜', c: 'veg', q: 50, u: 'g', p: 4 }] }
     ];
+    const MP_CUISINES = {
+      chinese: '中式', western: '西式', italian: '義式', southeast: '南洋', japanese: '日式', exotic: '異國料理'
+    };
+    const MP_THEME_KEY = 'zerowaste_cuisine_theme'; // 與右上角背景主題共用
     const MP_MEAT_TAGS = ['chicken', 'pork', 'beef'];
     const MP_SEAFOOD_TAGS = ['fish', 'shellfish'];
 
@@ -2884,7 +3016,7 @@
 
     function mpDefaultState() {
       return {
-        prefs: { servings: 2, mealBudget: 80, days: 1, diet: 'any', allergies: [], exclude: '' },
+        prefs: { servings: 2, mealBudget: 80, days: 1, diet: 'any', allergies: [], exclude: '', cuisine: 'any' },
         pantry: [],
         plan: null,      // { start: 'YYYY-MM-DD', days: 1 或 3, meals: [{ day, slot, recipeId, uses: [] }] }
         checked: []
@@ -2980,7 +3112,7 @@
     // 為某一餐挑菜：分數 = 用掉快過期食材的加分 + 一點隨機 − 重複/超預算的扣分
     function mpPickRecipe(dayIndex, pool, chosenIds, usage, prevRecipe, avoidId) {
       const start = mpState.plan.start;
-      const mealKey = mpDateKey(mpAddDays(start, dayIndex));
+      const mealKey = mpDateKey(mpAddDays(start, dayIndex * MP_CLASS_INTERVAL));
       const mealBudget = Number(mpState.prefs.mealBudget) || 0;
       const perMealTarget = mealBudget > 0 ? mealBudget * mpState.prefs.servings : null;
       let best = null;
@@ -3001,6 +3133,7 @@
           uses.push(item.id);
         });
         if (r.scrap && uses.length) score += 2;
+        if (mpIsOffStyle(r)) score -= 30;              // 不是選定風格：只在該風格的菜不夠時才用來補
         score -= 100 * (chosenIds.get(r.id) || 0);   // 已經排過的菜，次數越多扣越多
         if (prevRecipe && prevRecipe.id === r.id) score -= 50; // 避免連續兩餐同一道
         if (prevRecipe) {
@@ -3042,7 +3175,11 @@
       mpSave();
       mpRenderAll();
       playSound('success');
-      showToast(days === 1 ? '🍽️ 今天的菜單推薦好了，快過期的食材已優先用上' : '🍽️ 接下來 3 天的菜單推薦好了，快過期的食材已排在前面');
+      const fillCount = mpState.plan.meals.filter(m => mpIsOffStyle(MP_RECIPES.find(r => r.id === m.recipeId))).length;
+      const what = days === 1 ? (mpRole() === 'public' ? '這一餐' : '本堂課') : '接下來 3 堂課';
+      showToast(fillCount
+        ? `🍽️ ${what}的菜單好了；${MP_CUISINES[mpState.prefs.cuisine]}菜色不夠，有 ${fillCount} 道用其他風格補上`
+        : `🍽️ ${what}的菜單推薦好了，快過期的食材已優先用上`);
     }
 
     function mpSwapMeal(index) {
@@ -3055,7 +3192,7 @@
       }
       const chosenIds = new Map();
       mpState.plan.meals.forEach((m, i) => { if (i !== index) chosenIds.set(m.recipeId, (chosenIds.get(m.recipeId) || 0) + 1); });
-      // 前後相鄰的那餐多扣一次分，避免同一天午晚餐吃一樣的
+      // 前後相鄰的那餐多扣一次分，避免同一堂課兩道菜一樣
       [index - 1, index + 1].forEach(i => {
         const n = mpState.plan.meals[i];
         if (n) chosenIds.set(n.recipeId, (chosenIds.get(n.recipeId) || 0) + 1);
@@ -3081,6 +3218,13 @@
       mpState.prefs.diet = document.getElementById('mpDiet').value;
       mpState.prefs.exclude = document.getElementById('mpExclude').value.trim();
       mpState.prefs.allergies = [...document.querySelectorAll('#mpAllergyChips input:checked')].map(el => el.value);
+      const cuisine = document.getElementById('mpCuisine').value;
+      mpState.prefs.cuisine = cuisine in MP_CUISINES ? cuisine : 'any';
+    }
+
+    function mpIsOffStyle(recipe) {
+      const c = mpState.prefs.cuisine;
+      return !!recipe && c !== 'any' && c in MP_CUISINES && recipe.cuisine !== c;
     }
 
     function mpWritePrefsToForm() {
@@ -3089,6 +3233,7 @@
       document.getElementById('mpRange').value = String(mpState.prefs.days === 3 ? 3 : 1);
       document.getElementById('mpDiet').value = mpState.prefs.diet;
       document.getElementById('mpExclude').value = mpState.prefs.exclude;
+      document.getElementById('mpCuisine').value = mpState.prefs.cuisine in MP_CUISINES ? mpState.prefs.cuisine : 'any';
       const box = document.getElementById('mpAllergyChips');
       box.innerHTML = MP_ALLERGENS.map(a => `
         <label class="cursor-pointer">
@@ -3224,14 +3369,15 @@
       const allowed = new Set(mpAllowedRecipes().map(r => r.id));
       const startDate = new Date(`${start}T00:00:00`);
       const planDays = mpState.plan.days;
+      const styleText = mpState.prefs.cuisine in MP_CUISINES ? ` · ${MP_CUISINES[mpState.prefs.cuisine]}` : '';
       meta.textContent = planDays === 1
-        ? `今天 ${startDate.getMonth() + 1}/${startDate.getDate()} · ${servings} 人份`
-        : `${startDate.getMonth() + 1}/${startDate.getDate()} 起 ${planDays} 天 · ${servings} 人份`;
+        ? `${mpRole() === 'public' ? '這一餐' : '本堂課'} ${startDate.getMonth() + 1}/${startDate.getDate()} · ${servings} 人份${styleText}`
+        : `${startDate.getMonth() + 1}/${startDate.getDate()} 起 ${planDays} 堂課（每週 1 堂） · ${servings} 人份${styleText}`;
 
       let html = '';
       for (let day = 0; day < planDays; day++) {
-        const d = mpAddDays(start, day);
-        const label = `週${weekdays[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+        const d = mpAddDays(start, day * MP_CLASS_INTERVAL);
+        const label = `${planDays === 1 && mpRole() === 'public' ? '這一餐' : `第 ${day + 1} 堂`} · 週${weekdays[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
         const cells = MP_SLOTS.map((slotName, s) => {
           const index = mpState.plan.meals.findIndex(m => m.day === day && m.slot === s);
           const meal = mpState.plan.meals[index];
@@ -3248,19 +3394,22 @@
             const have = mpState.pantry.some(p => mpIngMatches(i, p.name) && (mpDaysLeft(p.expiry, mealKey) ?? 0) >= 0);
             return `<li class="flex items-center justify-between gap-2 text-[10px] ${have ? 'text-emerald-700 font-medium' : 'text-slate-600'}"><span>${have ? '✓ ' : '• '}${mpEsc(i.n)}</span><span class="shrink-0 text-slate-400">${mpFormatQty(i.q * servings, i.u)}</span></li>`;
           }).join('');
+          const styleChip = mpIsOffStyle(r)
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800" title="選定風格的菜不夠，用其他風格補上">其他風格補充：${mpEsc(MP_CUISINES[r.cuisine] || '')}</span>`
+            : '';
           return `
             <div class="flex-1 min-w-0 rounded-xl border ${allowed.has(r.id) ? 'border-slate-200 bg-slate-50/90 hover:border-brand-300' : 'border-rose-300 bg-rose-50'} p-2.5 transition">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-[10px] font-semibold text-slate-400">${slotName}</div>
                   <div class="text-xs font-bold text-slate-800">${mpEsc(r.name)}${r.scrap ? ' <span title="零浪費料理">♻️</span>' : ''}</div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">約 ${r.time} 分鐘 · 估 NT$ ${Math.round(mpRecipeCost(r))}${r.batch ? ' · 可一次多煮' : ''}</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">${mpEsc(MP_CUISINES[r.cuisine] || '')} · 約 ${r.time} 分鐘 · 估 NT$ ${Math.round(mpRecipeCost(r))}${r.batch ? ' · 可一次多煮' : ''}</div>
                 </div>
                 <button data-mp-swap="${index}" aria-label="把${label}${slotName}換一道菜" title="換一道" class="p-1 rounded-lg text-slate-400 hover:text-brand-700 hover:bg-white shrink-0">
                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
-              ${useChips || warn ? `<div class="flex flex-wrap gap-1 mt-1.5">${warn}${useChips}</div>` : ''}
+              ${useChips || warn || styleChip ? `<div class="flex flex-wrap gap-1 mt-1.5">${warn}${styleChip}${useChips}</div>` : ''}
               <details class="mt-2 pt-1.5 border-t border-slate-200/70">
                 <summary class="cursor-pointer text-[10px] font-semibold text-brand-700 hover:text-brand-800 select-none">查看所需食材（${r.ing.length} 項）</summary>
                 <ul class="mt-1.5 space-y-0.5">${ingItemsHtml}</ul>
@@ -3284,8 +3433,8 @@
       const usedPantry = new Set(mpState.plan.meals.flatMap(m => m.uses));
       const unused = mpState.pantry.filter(p => !usedPantry.has(p.id) && (mpDaysLeft(p.expiry) ?? 0) >= 0);
       const lines = [];
-      if (batchNames.length) lines.push(`🍲 <b>可以一次多煮：</b>${batchNames.map(mpEsc).join('、')}，多煮的份量分裝冷藏，3–4 天內吃完。`);
-      if (repeated.length) lines.push(`🔪 <b>一次洗切分裝：</b>${repeated.map(mpEsc).join('、')} 這幾天會重複用到，買回來先處理好比較省時間。`);
+      if (batchNames.length) lines.push(`🍲 <b>可以一次多煮：</b>${batchNames.map(mpEsc).join('、')}，多煮的份量可分給其他小組試吃，或分裝冷凍留到下堂課。`);
+      if (repeated.length) lines.push(`🔪 <b>一次洗切分裝：</b>${repeated.map(mpEsc).join('、')} 這幾堂課會重複用到，買回來先處理好比較省時間。`);
       if (unused.length) lines.push(`🧊 <b>這次菜單沒用到：</b>${unused.map(p => mpEsc(p.name)).join('、')}，可以考慮冷凍保存，或按「換一道」找能用上它的菜。`);
       tips.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
       tips.classList.toggle('hidden', lines.length === 0);
@@ -3338,7 +3487,7 @@
           <div class="rounded-xl ${over ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-100'} border p-3">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold ${over ? 'text-rose-700' : 'text-emerald-800'}"><i data-lucide="wallet" class="w-3.5 h-3.5 inline -mt-0.5"></i> 估計花費 NT$ ${total}</span>
-              <span class="text-slate-500">預算 NT$ ${Math.round(budget)}（${mpState.plan.meals.length} 餐）</span>
+              <span class="text-slate-500">預算 NT$ ${Math.round(budget)}（${mpState.plan.meals.length} 道菜）</span>
             </div>
             <div class="mt-2 h-2 rounded-full bg-white overflow-hidden" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="預算使用比例">
               <div class="h-full ${over ? 'bg-rose-500' : 'bg-brand-500'}" style="width:${pct}%"></div>
@@ -3366,7 +3515,7 @@
               ${rows.map(i => {
                 const key = `${i.name}|${i.unit}`;
                 if (i.have) {
-                  return `<li class="text-[11px] text-slate-400 flex justify-between gap-2"><span>✓ ${mpEsc(i.name)}（家中已有，請確認份量夠用）</span><span>${mpFormatQty(i.qty, i.unit)}</span></li>`;
+                  return `<li class="text-[11px] text-slate-400 flex justify-between gap-2"><span>✓ ${mpEsc(i.name)}（課堂已有，請確認份量夠用）</span><span>${mpFormatQty(i.qty, i.unit)}</span></li>`;
                 }
                 const isChecked = checked.has(key);
                 return `
@@ -3391,7 +3540,7 @@
         showToast('目前沒有需要採買的項目');
         return;
       }
-      const lines = [mpState.plan && mpState.plan.days === 3 ? '🛒 接下來 3 天的購物清單' : '🛒 今天的購物清單'];
+      const lines = [mpState.plan && mpState.plan.days === 3 ? '🛒 接下來 3 堂課的購物清單' : '🛒 本堂課的購物清單'];
       Object.entries(MP_CATS).forEach(([cat, meta]) => {
         const rows = items.filter(i => i.cat === cat);
         if (!rows.length) return;
@@ -3438,6 +3587,32 @@
 
       ['mpServings', 'mpBudget', 'mpRange', 'mpDiet', 'mpExclude'].forEach(id => {
         document.getElementById(id).addEventListener('change', () => { mpOnPrefsChanged(); lucide.createIcons(); });
+      });
+
+      // 菜單風格 ⇄ 右上角背景主題 連動（主題的 default = 不限風格）
+      const cuisineSel = document.getElementById('mpCuisine');
+      const themeSel = document.getElementById('cuisineThemeSelect');
+      let savedTheme = 'default';
+      try { savedTheme = localStorage.getItem(MP_THEME_KEY) || 'default'; } catch (e) {}
+      cuisineSel.value = savedTheme in MP_CUISINES ? savedTheme : 'any';
+      mpReadPrefsFromForm();
+      mpSave();
+      mpRenderPlan();
+      cuisineSel.addEventListener('change', () => {
+        mpOnPrefsChanged();
+        lucide.createIcons();
+        const themeKey = cuisineSel.value === 'any' ? 'default' : cuisineSel.value;
+        if (themeSel && themeSel.value !== themeKey) {
+          themeSel.value = themeKey;
+          themeSel.dispatchEvent(new Event('change'));
+        }
+      });
+      if (themeSel) themeSel.addEventListener('change', () => {
+        const key = themeSel.value in MP_CUISINES ? themeSel.value : 'any';
+        if (cuisineSel.value === key) return;
+        cuisineSel.value = key;
+        mpOnPrefsChanged();
+        lucide.createIcons();
       });
       document.getElementById('mpAllergyChips').addEventListener('change', () => { mpOnPrefsChanged(); lucide.createIcons(); });
 
@@ -3519,6 +3694,70 @@
 
     window.addEventListener('DOMContentLoaded', mpInit);
 
+    /* =====================================================================
+       使用者身份：教師／學生／一般民眾
+       - 有 data-roles="teacher student" 的區塊，只顯示給列出的身份
+       - 有 data-text-public="..." 的文字，一般民眾會看到括號內的版本
+       ===================================================================== */
+    const ROLE_KEY = 'zerowaste_user_role';
+    const ROLES = { teacher: '教師', student: '學生', public: '一般民眾' };
+    let currentRole = null;
+
+    function mpRole() {
+      return currentRole || 'student';
+    }
+
+    function applyUserRole(role) {
+      if (!(role in ROLES)) role = 'student';
+      currentRole = role;
+      try { localStorage.setItem(ROLE_KEY, role); } catch (e) {}
+      document.body.dataset.role = role;
+      const sel = document.getElementById('userRoleSelect');
+      if (sel && sel.value !== role) sel.value = role;
+
+      document.querySelectorAll('[data-roles]').forEach(el => {
+        const show = el.dataset.roles.split(/\s+/).includes(role);
+        if (el.tagName === 'OPTION') { el.hidden = !show; el.disabled = !show; }
+        else el.classList.toggle('hidden', !show);
+      });
+      document.querySelectorAll('[data-text-public]').forEach(el => {
+        if (el.dataset.textDefault === undefined) el.dataset.textDefault = el.textContent;
+        el.textContent = role === 'public' ? el.dataset.textPublic : el.dataset.textDefault;
+      });
+
+      // 「接下來 3 堂課」只給教師；其他身份若原本選了它，改回 1 餐
+      const range = document.getElementById('mpRange');
+      if (range && range.value === '3' && role !== 'teacher') {
+        range.value = '1';
+        mpOnPrefsChanged();
+      } else if (document.getElementById('mealPlannerSection')) {
+        mpRenderPlan();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function initUserRole() {
+      let saved = null;
+      try { saved = localStorage.getItem(ROLE_KEY); } catch (e) {}
+      applyUserRole(saved);
+      document.getElementById('userRoleSelect').addEventListener('change', e => {
+        applyUserRole(e.target.value);
+        showToast(`已切換為「${ROLES[mpRole()]}」模式`);
+      });
+      const modal = document.getElementById('roleModal');
+      if (!(saved in ROLES) && modal) {
+        modal.classList.remove('hidden');
+        modal.addEventListener('click', e => {
+          const btn = e.target.closest('[data-pick-role]');
+          if (!btn) return;
+          applyUserRole(btn.getAttribute('data-pick-role'));
+          modal.classList.add('hidden');
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initUserRole);
+
     // ===== Zero-Waste Kitchen Coach (plan-zero-waste-kitchen style) =====
     const ZW_CHECKLIST_KEY = 'zwCoach_weekly_checked';
 
@@ -3544,21 +3783,21 @@
       let wins = '';
       if (!cw) {
         wins = `1. **先做一週浪費記錄（第一優先）**：固定一個本子/備忘錄，每丟一樣記「品項、約多少、為什麼丟」。具體動作：把便利貼貼在冰箱門，丟前花 10 秒記下；一週結束分類（爛掉/忘記/買太多/過期）。為什麼對你重要：不先知道最大漏洞，任何清單都很難命中痛點。
-2. **冰箱「先看再買」+ 便條清單**：出門前 2 分鐘拍冰箱/冷凍，清單只寫「計畫餐點缺的」。具體動作：手機相簿建一個「冰箱現況」相簿，每次採買前滑一下。
-3. **設定「先吃區」**：冰箱門或最上層一格放「今天/明天要吃」，每天煮菜前先從這格拿。具體動作：用一個透明盒標「USE FIRST」，回家先把快壞的放進去。`;
+2. **冰箱「先看再買」+ 便條清單**：採購前 2 分鐘拍教室冰箱/冷凍，清單只寫「計畫餐點缺的」。具體動作：手機相簿建一個「冰箱現況」相簿，每次採買前滑一下。
+3. **設定「先吃區」**：冰箱門或最上層一格放「今天/明天要吃」，每次實作前先從這格拿。具體動作：用一個透明盒標「USE FIRST」，每堂課下課前先把快壞的放進去。`;
       } else {
-        wins = `1. **針對你常丟的項目做「防呆」**：你提到「${cw.replace(/\n/g, ' ').slice(0, 120)}」。具體動作：把最常丟的 1–2 項寫在冰箱門，採買量減半或改買小包/散裝；回家後立即分裝並標註開封日。
+        wins = `1. **針對你常丟的項目做「防呆」**：你提到「${cw.replace(/\n/g, ' ').slice(0, 120)}」。具體動作：把最常丟的 1–2 項寫在冰箱門，採買量減半或改買小包/散裝；課後立即分裝並標註開封日。
 2. **把高風險食材排進這週餐點**：具體動作：每週規劃時先「用掉快壞的」排進第 1–2 餐（可用本站「零浪費菜單推薦」的現有食材與到期日）。
-3. **建立 10 分鐘固定檢查**：固定每週同一天（例：週六中午）快查冰箱與冷凍，決定本週優先料理，並把即將到期品移到「先吃區」。`;
+3. **建立 10 分鐘固定檢查**：固定每週上課前（例：實作前 10 分鐘）快查教室冰箱與冷凍，決定本週優先料理，並把即將到期品移到「先吃區」。`;
       }
       if (thin) {
-        wins = `（你描述的家庭情境較少，先給通用版；若要更精準，補充：幾人、採買頻率/地點、會不會煮、冰箱/冷凍大小。）\n\n` + wins;
+        wins = `（你描述的課堂情境較少，先給通用版；若要更精準，補充：小組人數、上課與採購頻率、組員烹飪經驗、教室冰箱/冷凍大小。）\n\n` + wins;
       }
-      const shopping = `- **出門前先「掃冰箱＋冷凍」**：確認已有食材與到期日，再寫清單，避免重複買。
+      const shopping = `- **採購前先「掃教室冰箱＋冷凍」**：確認已有食材與到期日，再寫清單，避免重複買。
 - **清單綁定計畫餐點**：只列「為了這幾餐缺什麼」，不是想到什麼買什麼。
 - **散裝/小份優先**：能買散裝就買需要的量，減少半袋蔬菜放到爛。
-- **採買頻率要現實**：依你的通勤與時間排（例：每週 1 次大買＋ 1 次補鮮），不要排太勤造成疲勞而亂買。
-- **多買/大包處理**：分裝小份、標日期；能冷凍的先冷凍（麵包切片、肉類分裝、蔬菜汆燙後冷凍）。大包若吃不完，考慮分給家人或改買小包。`;
+- **採買頻率要現實**：依上課節奏排（例：每堂課前統一採購 1 次，必要時課前補鮮），不要排太勤造成疲勞而亂買。
+- **多買/大包處理**：分裝小份、標日期；能冷凍的先冷凍（麵包切片、肉類分裝、蔬菜汆燙後冷凍）。大包若吃不完，考慮分給其他小組或改買小包。`;
       const storage = `| 食材類型 | 放哪裡 | 怎麼放 | 大約可放 |
 |---|---|---|---|
 | 葉菜/沙拉 | 冰箱冷藏 | 用紙巾吸濕、裝保鮮盒或袋（留一點空氣） | 3–5 天 |
@@ -3575,14 +3814,14 @@
 - 熟成果：打成果昔、做烤水果或入烘焙。
 - 剩菜變新餐：炒飯、歐姆蛋/烘蛋、濃湯、捲餅/三明治等二次利用。
 - 若有條件可堆肥：處理不可食殘渣；沒有也可減量（先從採買與保存做起）。`;
-      const weekly = `**每週固定 10 分鐘（例：週六中午）檢查清單**
+      const weekly = `**每週固定 10 分鐘（例：上課前）檢查清單**
 - [ ] 快翻冰箱冷藏：把快到期品移到「先吃區」
 - [ ] 快翻冷凍：確認有無可馬上用的分裝
 - [ ] 依「先吃區」排本週 1–2 餐（可搭配本站菜單推薦）
 - [ ] 記錄本週丟了什麼、為什麼（1 行即可）
 - [ ] 調整下週採買：減量/改散裝/改採買頻率
 - [ ] （選做）補充高湯袋或整理密封袋標籤`;
-      const note = thin ? `\n\n> 你目前描述：「${h || '（未填）'}」。若想更貼身，補充：同住人數、每週買幾次、會不會下廚、冰箱與冷凍空間。` : '';
+      const note = thin ? `\n\n> 你目前描述：「${h || '（未填）'}」。若想更貼身，補充：小組人數、每週上幾次課、組員烹飪經驗、教室冰箱與冷凍空間。` : '';
       const cwNote = cw ? `\n\n**你提到常丟**：${cw.replace(/\n/g, ' ')}` : '\n\n**你提到常丟**：未填（建議先做一週浪費記錄）。';
       return `## 你的最大勝利${cwNote}${note}\n\n${wins}\n\n## 採買習慣\n${shopping}\n\n## 保存指南\n${storage}\n\n## 邊角料與剩菜\n${scraps}\n\n## 每週 10 分鐘檢查\n${weekly}\n`;
     }
@@ -3670,7 +3909,7 @@
       document.getElementById('zwBtnCopy').addEventListener('click', async () => {
         const h = hEl.value.trim();
         const cw = cEl.value.trim();
-        if (!h) { showToast('請先填寫家庭狀況'); return; }
+        if (!h) { showToast('請先填寫學生小組狀況'); return; }
         const text = zwBuildPlan(h, cw);
         try {
           await navigator.clipboard.writeText(text);
