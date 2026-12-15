@@ -8,10 +8,9 @@
   <title>廚藝課食材善用與零浪費實踐 | Culinary Zero-Waste Optimizer</title>
   <!-- Tailwind CSS -->
   <script src="assets/tailwindcss.js"></script>
-  <!-- Chart.js -->
-  <script src="assets/chart.js"></script>
-  <!-- Lucide Icons -->
-  <script src="assets/lucide.js"></script>
+  <!-- Chart.js & Lucide Icons (deferred to avoid blocking initial paint) -->
+  <script src="assets/chart.js" defer></script>
+  <script src="assets/lucide.js" defer></script>
   <!-- Google Fonts: Plus Jakarta Sans & Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,18 +54,19 @@
     }
   </script>
   <style>
+    html { scroll-behavior: smooth; }
     /* Custom scrollbar & glass styling */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #ecfdf5; }
-    ::-webkit-scrollbar-thumb { background: #a7f3d0; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #6ee7b7; }
-    /* Fresh green page background */
+    ::-webkit-scrollbar-thumb { background: #86efac; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4ade80; }
+    /* Organic fresh green & warm cream page background */
     body {
-      background-color: #f5f0ff;
+      background-color: #f3faf5;
       background-image:
-        radial-gradient(circle at 0% 0%, rgba(221, 214, 254, 0.75) 0%, rgba(221, 214, 254, 0) 45%),
-        radial-gradient(circle at 100% 100%, rgba(233, 213, 255, 0.6) 0%, rgba(233, 213, 255, 0) 50%),
-        linear-gradient(160deg, #faf5ff 0%, #f3edff 50%, #ede9fe 100%);
+        radial-gradient(circle at 0% 0%, rgba(167, 243, 208, 0.55) 0%, rgba(167, 243, 208, 0) 45%),
+        radial-gradient(circle at 100% 100%, rgba(254, 243, 199, 0.58) 0%, rgba(254, 243, 199, 0) 50%),
+        linear-gradient(160deg, #f8fcf9 0%, #eef9f1 52%, #fefcf6 100%);
       background-attachment: fixed;
     }
     /* 主題背景圖騰：葉子、紅蘿蔔、循環箭頭、餐具、嫩芽、餐盤 */
@@ -78,13 +78,22 @@
       pointer-events: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%2315803d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(20 22) rotate(-18 22 22)'%3E%3Cpath d='M4 40C4 18 18 4 40 4C40 26 26 40 4 40Z'/%3E%3Cpath d='M4 40L28 16'/%3E%3C/g%3E%3Cg transform='translate(150 18) rotate(30 15 30)'%3E%3Cpath d='M15 10L4 56L26 10Z'/%3E%3Cpath d='M15 10C10 2 6 2 4 0M15 10C15 2 15 0 15 -4M15 10C20 2 24 2 26 0'/%3E%3Cpath d='M8 26H13M10 38H15'/%3E%3C/g%3E%3Cg transform='translate(92 96)'%3E%3Cpath d='M30 6A24 24 0 0 1 52 22'/%3E%3Cpath d='M46 22H53V15'/%3E%3Cpath d='M50 38A24 24 0 0 1 22 54'/%3E%3Cpath d='M26 47L21 54L28 58'/%3E%3Cpath d='M10 44A24 24 0 0 1 14 14'/%3E%3Cpath d='M8 15L15 13L16 20'/%3E%3C/g%3E%3Cg transform='translate(208 120) rotate(15)'%3E%3Cpath d='M8 0V18M3 0V10Q3 18 8 18Q13 18 13 10V0M8 18V56'/%3E%3C/g%3E%3Cg transform='translate(24 150) rotate(-10)'%3E%3Cellipse cx='10' cy='12' rx='8' ry='12'/%3E%3Cpath d='M10 24V58'/%3E%3C/g%3E%3Cg transform='translate(170 196)'%3E%3Cpath d='M20 40V18'/%3E%3Cpath d='M20 24C20 12 10 6 2 8C2 18 10 24 20 24Z'/%3E%3Cpath d='M20 20C20 10 28 4 38 6C38 16 30 20 20 20Z'/%3E%3Cpath d='M8 40H32'/%3E%3C/g%3E%3Cg transform='translate(70 214)'%3E%3Ccircle cx='16' cy='16' r='14'/%3E%3Ccircle cx='16' cy='16' r='9'/%3E%3C/g%3E%3Cg transform='translate(118 26)' stroke-width='1.6'%3E%3Ccircle cx='6' cy='6' r='2'/%3E%3Ccircle cx='22' cy='14' r='1.5'/%3E%3C/g%3E%3Cg transform='translate(226 236)' stroke-width='1.6'%3E%3Ccircle cx='4' cy='4' r='2'/%3E%3C/g%3E%3Cg transform='translate(10 104)' stroke-width='1.6'%3E%3Ccircle cx='4' cy='4' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
       background-size: 260px 260px;
-      opacity: 0.09;
+      opacity: 0.075;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(187, 247, 208, 0.9);
+      border: 1px solid rgba(187, 247, 208, 0.85);
+      box-shadow: 0 4px 20px -6px rgba(20, 83, 45, 0.08);
     }
+    .quick-nav-pill[aria-current="true"] {
+      background-color: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 2px 8px -2px rgba(22, 163, 74, 0.35);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .scanner-overlay {
       background: linear-gradient(180deg, rgba(34, 197, 94, 0) 0%, rgba(34, 197, 94, 0.25) 50%, rgba(34, 197, 94, 0.7) 100%);
     }
@@ -136,116 +145,154 @@
             <span id="bgMusicLabel" class="hidden sm:inline">輕音樂</span>
           </button>
         </div>
-        <button id="toggleStatsModalBtn" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+        <button id="toggleStatsModalBtn" class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white/90 hover:bg-white border border-slate-200 rounded-lg transition-colors shadow-sm">
           <i data-lucide="award" class="w-4 h-4 text-brand-600"></i>
-          <span>廚房惜食累計存摺</span>
+          <span>惜食存摺</span>
+          <span id="logCountBadge" class="hidden min-w-[1.2rem] h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold inline-flex items-center justify-center">0</span>
         </button>
-        <button id="btnSoundMute" aria-label="切換音效與語音播報" class="p-2 text-slate-500 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors" title="切換音效與語音播報">
+        <button id="btnSoundMute" aria-label="切換音效與語音播報" class="p-2 text-slate-600 hover:text-slate-900 rounded-lg bg-white/70 hover:bg-white border border-slate-200/80 transition-colors" title="切換音效、語音與背景音樂靜音">
           <i data-lucide="volume-2" id="soundIcon" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
+    <!-- Quick Section Navigation Bar -->
+    <nav aria-label="頁面快速導覽" class="border-t border-brand-200/60 bg-white/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <a href="#snapSection" data-nav-target="snapSection" data-nav-mode="photo" aria-current="true" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
+          <span>📸</span> 食材掃描分析
+        </a>
+        <a href="#snapSection" data-nav-target="chatSection" data-nav-mode="chat" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
+          <span>💬</span> AI 食譜問答
+        </a>
+        <a href="#mealPlannerSection" data-nav-target="mealPlannerSection" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
+          <span>📅</span> 零浪費菜單推薦
+        </a>
+        <a href="#zwCoachSection" data-nav-target="zwCoachSection" class="quick-nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white/90 text-slate-700 hover:border-brand-400 hover:text-brand-700 transition flex items-center gap-1.5">
+          <span>🌿</span> 零浪費廚房教練
+        </a>
+      </div>
+    </nav>
   </header>
 
   <!-- Main Content Layout -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     
     <!-- Top Action Bar & Presets -->
-    <section class="glass-card rounded-2xl p-5 shadow-sm">
+    <section id="snapSection" class="glass-card rounded-2xl p-5 shadow-sm scroll-mt-28">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
             <i data-lucide="camera" class="w-5 h-5 text-brand-600"></i>
-            拍下目前食材或邊角料 (Ingredient Snap)
+            拍下食材或直接問主廚 (Ingredient Studio)
           </h2>
           <p class="text-sm text-slate-500 mt-0.5">
-            上傳備料砧板、剩餘邊角料、即期蔬果或骨架，AI 評估零浪費指數並給予主廚烹調與保存對策。
+            上傳備料砧板與邊角料，或切換至文字問答，立即取得零浪費評分、多國主廚食譜與保存對策。
           </p>
         </div>
 
-        <!-- Quick Demo Presets -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="text-xs font-medium text-slate-400">快速實測範例：</span>
-          <button onclick="loadPreset('veg_trimmings')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5">
-            🥕 蔬菜皮與切邊
+        <!-- Mode Switcher (Photo vs Text Chat) -->
+        <div class="inline-flex items-center p-1 rounded-xl bg-emerald-50/90 border border-brand-200 self-start lg:self-auto" role="tablist" aria-label="輸入方式切換">
+          <button id="heroTab-photo" type="button" role="tab" aria-selected="true" onclick="switchHeroMode('photo')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i> 拍照／上傳分析
           </button>
-          <button onclick="loadPreset('chicken_carcass')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5">
-            🍗 烤雞殘架與骨髓
-          </button>
-          <button onclick="loadPreset('overripe_produce')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5">
-            🍌 即期熟成蔬果
-          </button>
-          <button onclick="loadPreset('fridge_odds')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5">
-            🍱 冰箱邊角拼盤
+          <button id="heroTab-chat" type="button" role="tab" aria-selected="false" onclick="switchHeroMode('chat')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-700 transition flex items-center gap-1.5">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> 文字詢問食譜
           </button>
         </div>
       </div>
 
-      <!-- Input Zones: Drag Drop & Camera -->
-      <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-4">
-        <!-- Upload dropzone -->
-        <div id="dropzone" class="md:col-span-8 border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 hover:bg-emerald-50/30 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition relative group">
-          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
-          <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-brand-600 mb-3 group-hover:scale-110 transition-transform">
-            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-          </div>
-          <p class="text-sm font-semibold text-slate-700">點擊上傳或將照片拖曳至此處</p>
-          <p class="text-xs text-slate-400 mt-1">支援 JPG, PNG, WEBP 高解析度食材圖像</p>
-        </div>
+      <!-- Quick Demo Presets -->
+      <div class="mt-4 flex items-center gap-2 flex-wrap">
+        <span class="text-xs font-semibold text-slate-500">快速實測範例：</span>
+        <button type="button" onclick="loadPreset('veg_trimmings')" class="text-xs px-3 py-1.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5 shadow-sm">
+          🥕 蔬菜皮與切邊
+        </button>
+        <button type="button" onclick="loadPreset('chicken_carcass')" class="text-xs px-3 py-1.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5 shadow-sm">
+          🍗 烤雞殘架與骨髓
+        </button>
+        <button type="button" onclick="loadPreset('overripe_produce')" class="text-xs px-3 py-1.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5 shadow-sm">
+          🍌 即期熟成蔬果
+        </button>
+        <button type="button" onclick="loadPreset('fridge_odds')" class="text-xs px-3 py-1.5 bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 rounded-full font-medium transition flex items-center gap-1.5 shadow-sm">
+          🍱 冰箱邊角拼盤
+        </button>
+      </div>
 
-        <!-- Live WebCam Button Box -->
-        <div class="md:col-span-4 bg-gradient-to-br from-slate-900 to-slate-800 rounded-xl p-5 text-white flex flex-col justify-between shadow-inner">
-          <div class="flex items-center justify-between">
-            <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              Live Camera
-            </span>
-            <i data-lucide="aperture" class="w-4 h-4 text-slate-400"></i>
+      <!-- Panel 1: Photo Upload & Live Camera -->
+      <div id="heroPanel-photo" class="mt-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Upload dropzone -->
+          <div id="dropzone" class="md:col-span-8 border-2 border-dashed border-brand-300/80 hover:border-brand-500 bg-emerald-50/35 hover:bg-emerald-50/70 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition relative group">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
+            <div class="w-12 h-12 rounded-full bg-white shadow-sm border border-brand-100 flex items-center justify-center text-brand-600 mb-3 group-hover:scale-110 transition-transform">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-semibold text-slate-700">點擊上傳或將照片拖曳至此處</p>
+            <p class="text-xs text-slate-500 mt-1">支援 JPG, PNG, WEBP 食材圖像（最大 8MB）</p>
           </div>
-          <div class="my-3">
-            <h3 class="text-sm font-bold">課堂實況拍照</h3>
-            <p class="text-xs text-slate-300 mt-0.5">直接開啟裝置鏡頭，即時捕捉料理台上的邊角原料。</p>
+
+          <!-- Live WebCam Button Box -->
+          <div class="md:col-span-4 bg-gradient-to-br from-slate-900 to-emerald-950 rounded-xl p-5 text-white flex flex-col justify-between shadow-inner">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider font-semibold text-emerald-400 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                Live Camera
+              </span>
+              <i data-lucide="aperture" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <div class="my-3">
+              <h3 class="text-sm font-bold">課堂實況拍照</h3>
+              <p class="text-xs text-slate-300 mt-0.5">直接開啟裝置鏡頭，即時捕捉料理台上的邊角原料。</p>
+            </div>
+            <button id="btnOpenCam" type="button" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-medium text-xs rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              開啟視訊鏡頭拍攝
+            </button>
           </div>
-          <button id="btnOpenCam" class="w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-500 active:bg-brand-700 text-white font-medium text-xs rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
-            <i data-lucide="video" class="w-4 h-4"></i>
-            開啟視訊鏡頭拍攝
+        </div>
+        <div class="flex items-center justify-end">
+          <button type="button" onclick="switchHeroMode('chat')" class="text-xs font-semibold text-brand-700 hover:text-brand-800 inline-flex items-center gap-1 transition">
+            <span>不想拍照？改用文字直接問食譜</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </div>
 
-      <!-- Text Chat / Recipe Request -->
-      <div class="mt-4 rounded-xl border border-brand-200 bg-white/80 p-4">
+      <!-- Panel 2: Text Chat / Recipe Request -->
+      <div id="heroPanel-chat" class="hidden mt-4 rounded-xl border border-brand-200 bg-white/90 p-4">
         <div class="flex items-center justify-between gap-3 mb-3">
           <div>
             <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
               <i data-lucide="message-circle" class="w-4 h-4 text-brand-600"></i>
-              用文字說明需求
+              用文字問主廚（支援現有食材、義式／法式／墨西哥與零剩食）
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">可直接輸入食材、料理或飲食限制，不需要先拍照。</p>
+            <p class="text-xs text-slate-500 mt-0.5">直接輸入冰箱食材、想學的各國料理技巧或飲食限制，Enter 即可送出。</p>
           </div>
-          <button id="chatClearBtn" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition">
+          <button id="chatClearBtn" type="button" class="px-3 py-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition shrink-0">
             清除對話
           </button>
         </div>
 
-        <div id="recipeChatMessages" class="max-h-64 overflow-y-auto space-y-2 mb-3 rounded-lg bg-slate-50/80 border border-slate-100 p-3" aria-live="polite">
+        <div id="recipeChatMessages" class="max-h-64 overflow-y-auto space-y-2 mb-3 rounded-lg bg-slate-50/90 border border-slate-100 p-3" aria-live="polite">
           <div class="flex justify-start">
-            <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3 py-2 text-xs text-slate-600">
-              嗨！你可以直接說：「冰箱有番茄、雞蛋和麵條」、「推薦義大利義大利麵」或「如何善用蔬菜皮」。
+            <div class="max-w-[85%] rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3 py-2 text-xs text-slate-600 leading-relaxed">
+              嗨！你可以直接問我：「冰箱有番茄、雞蛋和麵條」、「義大利麵怎麼乳化醬汁」、「法式嫩歐姆蛋或鍋底醬汁怎麼做」、「墨西哥莎莎醬與玉米餅技巧」或「如何善用蔬菜皮」。
             </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-2 mb-3">
-          <button type="button" data-chat-prompt="冰箱有番茄、雞蛋和麵條，推薦一道食譜" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">現有食材食譜</button>
-          <button type="button" data-chat-prompt="教我做義大利義大利麵" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">義大利料理</button>
-          <button type="button" data-chat-prompt="如何善用蔬菜皮和切邊" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">善用蔬菜邊角料</button>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button type="button" data-chat-prompt="冰箱有番茄、雞蛋和麵條，推薦一道食譜" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">🍳 現有食材食譜</button>
+          <button type="button" data-chat-prompt="如何善用蔬菜皮和切邊" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">🥕 善用蔬菜邊角料</button>
+          <button type="button" data-chat-prompt="教我做義大利麵與乳化醬汁" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">🇮🇹 義大利料理</button>
+          <button type="button" data-chat-prompt="教我法式料理的鍋底醬汁與經典家常菜" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">🇫🇷 法式料理</button>
+          <button type="button" data-chat-prompt="教我墨西哥莎莎醬、玉米餅與乾辣椒風味" class="chat-prompt px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full hover:bg-emerald-100 transition">🇲🇽 墨西哥料理</button>
         </div>
 
         <form id="recipeChatForm" class="flex items-end gap-2">
           <label for="recipeChatInput" class="sr-only">輸入食譜需求</label>
-          <textarea id="recipeChatInput" rows="2" maxlength="500" placeholder="例如：今天想吃義大利料理，手邊只有番茄、洋蔥和義大利麵..." class="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
-          <button id="recipeChatSubmit" type="submit" class="h-11 px-4 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+          <textarea id="recipeChatInput" rows="2" maxlength="500" placeholder="例如：今天想做法式或墨西哥料理，或手邊只有番茄、洋蔥和雞蛋..." class="flex-1 resize-none rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-200"></textarea>
+          <button id="recipeChatSubmit" type="submit" class="h-11 px-4 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition shrink-0">
             <i data-lucide="send" class="w-4 h-4"></i>
             送出
           </button>
@@ -284,7 +331,7 @@
     </div>
 
     <!-- Active Scanning & Analysis Area -->
-    <div id="analysisWorkspace" class="hidden space-y-6 scroll-mt-20">
+    <div id="analysisWorkspace" class="hidden space-y-6 scroll-mt-28">
 
       <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-[11px] text-amber-800 flex items-start gap-2">
         <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
@@ -292,9 +339,9 @@
       </div>
 
       <!-- Scanning HUD / Status Bar (Shows during scan) -->
-      <div id="scanningIndicator" class="glass-card rounded-2xl p-6 border-brand-200 bg-gradient-to-r from-emerald-50/60 to-teal-50/40 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div id="scanningIndicator" class="glass-card rounded-2xl p-5 border-brand-200 bg-gradient-to-r from-emerald-50/70 to-teal-50/40 flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-4">
-          <div class="relative w-12 h-12 flex items-center justify-center">
+          <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
             <div class="absolute inset-0 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin"></div>
             <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i>
           </div>
@@ -303,8 +350,13 @@
             <p class="text-xs text-slate-500 mt-0.5" id="scanSubText">正在解析高水分纖維、抗氧化果皮多酚與潛在可食用高湯基底</p>
           </div>
         </div>
-        <div class="w-full md:w-64 bg-slate-200 rounded-full h-2.5 overflow-hidden">
-          <div id="scanProgressBar" class="bg-brand-600 h-2.5 rounded-full transition-all duration-300" style="width: 25%"></div>
+        <div class="w-full md:w-72 flex items-center gap-3">
+          <div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="scanProgressBar" class="bg-brand-600 h-2.5 rounded-full transition-all duration-300" style="width: 25%"></div>
+          </div>
+          <button id="btnSkipScan" type="button" class="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-brand-700 bg-white hover:bg-emerald-50 border border-brand-200 rounded-lg transition">
+            略過
+          </button>
         </div>
       </div>
 
@@ -412,14 +464,14 @@
                 <i data-lucide="cloud-off" class="w-3.5 h-3.5 text-emerald-600"></i> 預防碳排放
               </div>
               <div class="text-xl font-bold text-slate-900" id="carbonOffsetVal">-1.28 <span class="text-xs font-medium text-slate-500">kg CO₂e</span></div>
-              <div class="text-[10px] text-emerald-700 mt-1 font-medium">相當於少開車行駛 6.2 公里</div>
+              <div id="carbonEquivText" class="text-[10px] text-emerald-700 mt-1 font-medium">相當於少開車行駛 6.1 公里</div>
             </div>
             <div class="glass-card p-4 rounded-xl shadow-sm bg-gradient-to-b from-white to-amber-50/30">
               <div class="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
                 <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i> 食材殘值省下
               </div>
               <div class="text-xl font-bold text-slate-900" id="moneySavedVal">NT$ 145 <span class="text-xs font-medium text-slate-500">元</span></div>
-              <div class="text-[10px] text-amber-700 mt-1 font-medium">善用率比一般備料高出 40%</div>
+              <div id="moneySavedSubText" class="text-[10px] text-amber-700 mt-1 font-medium">善用率比一般備料高出 40%</div>
             </div>
           </div>
         </div>
@@ -545,7 +597,7 @@
          ZERO-WASTE MEAL RECOMMENDER（零浪費菜單推薦：今天或接下來 3 天）
          功能參考 clawic/skills 的 meal-planner 技能（MIT License）改寫為純前端版本
          ===================================================================== -->
-    <section id="mealPlannerSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-5" aria-labelledby="mealPlannerTitle">
+    <section id="mealPlannerSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-5 scroll-mt-28" aria-labelledby="mealPlannerTitle">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h2 id="mealPlannerTitle" class="text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -618,10 +670,17 @@
               </h3>
               <span id="mpPantryCount" class="text-[11px] text-slate-500">0 項</span>
             </div>
-            <form id="mpPantryForm" class="grid grid-cols-5 gap-2">
-              <input id="mpPantryName" type="text" required maxlength="30" placeholder="食材名稱，例：高麗菜" aria-label="食材名稱" class="col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
-              <input id="mpPantryExpiry" type="date" aria-label="到期日" class="col-span-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs">
-              <button type="submit" class="col-span-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">加入食材</button>
+            <form id="mpPantryForm" class="grid grid-cols-6 gap-2">
+              <input id="mpPantryName" type="text" required maxlength="30" placeholder="食材名稱，例：高麗菜" aria-label="食材名稱" class="col-span-6 sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              <select id="mpPantryStatus" aria-label="保存狀態與急迫度" class="col-span-3 sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700">
+                <option value="urgent">🔥 優先消耗</option>
+                <option value="fridge_leftover" selected>🧊 冷藏剩料</option>
+                <option value="freezer_prep">❄️ 冷凍備料</option>
+                <option value="pantry_normal">📦 常溫常備</option>
+              </select>
+              <input id="mpPantryExpiry" type="date" aria-label="到期日" title="到期日（選填）" class="col-span-3 sm:col-span-2 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs">
+              <input id="mpPantryNotes" type="text" maxlength="120" placeholder="簡短做法／備註（選填，例：大火快炒、適合加蛋）" aria-label="簡短做法或備註" class="col-span-6 sm:col-span-4 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              <button type="submit" class="col-span-6 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">加入食材</button>
             </form>
             <div class="flex flex-wrap gap-2">
               <button id="mpBtnImportLogs" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition flex items-center gap-1">
@@ -665,7 +724,7 @@
     </section>
 
     <!-- Zero-Waste Kitchen Coach (from hermes-hq/plan-zero-waste-kitchen SKILL) -->
-    <section id="zwCoachSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-4" aria-labelledby="zwCoachTitle">
+    <section id="zwCoachSection" class="glass-card rounded-2xl p-5 shadow-sm space-y-4 scroll-mt-28" aria-labelledby="zwCoachTitle">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h2 id="zwCoachTitle" class="text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -737,6 +796,10 @@
       </div>
     </section>
 
+    <footer class="pt-2 pb-4 text-center text-[11px] text-slate-500">
+      食踐家 ZeroWaste Kitchen · 全食料理 Root-to-Stem 廚藝減廢實踐工具（資料僅儲存於您的瀏覽器本機）
+    </footer>
+
   </main>
 
   <!-- Scrap Kitchen Cumulative Log Modal -->
@@ -764,32 +827,58 @@
         </div>
         <div class="bg-teal-50 p-3 rounded-xl border border-teal-100">
           <span class="text-[10px] text-teal-800 font-semibold uppercase">累計減碳效益</span>
-          <p id="totalCo2Saved" class="text-xl font-black text-teal-700 mt-1">11.4 <span class="text-xs font-medium">kg</span></p>
+          <p id="totalCo2Saved" class="text-xl font-black text-teal-700 mt-1">0.0 <span class="text-xs font-medium">kg</span></p>
         </div>
         <div class="bg-amber-50 p-3 rounded-xl border border-amber-100">
           <span class="text-[10px] text-amber-800 font-semibold uppercase">節約食材支出</span>
-          <p id="totalNtdSaved" class="text-xl font-black text-amber-700 mt-1">$680 <span class="text-xs font-medium">NTD</span></p>
+          <p id="totalNtdSaved" class="text-xl font-black text-amber-700 mt-1">$0 <span class="text-xs font-medium">NTD</span></p>
         </div>
       </div>
 
       <div class="space-y-3">
-        <h4 class="text-xs font-bold text-slate-700 flex items-center justify-between">
-          <span>歷史實踐打卡</span>
-          <span class="text-[10px] text-slate-500">依最近時間排序 · 到期提醒</span>
-        </h4>
-        <div id="logHistoryList" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-xs font-bold text-slate-700">歷史實踐打卡</h4>
+          <span class="text-[10px] text-slate-500">點擊狀態徽章可快速切換 · 展開卡片看做法備註</span>
+        </div>
+        <div id="logFilterBar" class="flex flex-wrap gap-1.5" role="group" aria-label="篩選紀錄狀態或分類">
+          <button type="button" data-log-filter="all" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-600 text-white transition">全部</button>
+          <button type="button" data-log-filter="urgent" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition">🔥 優先消耗</button>
+          <button type="button" data-log-filter="fridge_leftover" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition">🧊 冷藏剩料</button>
+          <button type="button" data-log-filter="freezer_prep" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition">❄️ 冷凍備料</button>
+          <button type="button" data-log-filter="leftover_repurpose" class="log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition">♻️ 剩食再製</button>
+        </div>
+        <div id="logHistoryList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
           <!-- Dynamic logs -->
         </div>
       </div>
 
       <details class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
         <summary class="cursor-pointer text-xs font-bold text-slate-700 flex items-center gap-1.5">
-          <i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i> 新增手動紀錄（含到期提醒）
+          <i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i> 新增剩食與料理紀錄（含保存狀態與做法備註）
         </summary>
         <form id="manualLogForm" class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           <label class="text-[11px] font-medium text-slate-600 sm:col-span-2">
-            品項名稱
-            <input id="manualTitle" type="text" required maxlength="60" placeholder="例：胡蘿蔔皮與芹菜梗" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+            品項／料理名稱
+            <input id="manualTitle" type="text" required maxlength="60" placeholder="例：胡蘿蔔皮與芹菜梗、隔夜白飯炒蛋" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+          </label>
+          <label class="text-[11px] font-medium text-slate-600">
+            紀錄分類
+            <select id="manualCategory" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              <option value="剩食再製" selected>♻️ 剩食再製</option>
+              <option value="邊角料轉化">🥕 邊角料轉化</option>
+              <option value="即期搶救">⏰ 即期搶救</option>
+              <option value="清冰箱料理">🍱 清冰箱料理</option>
+            </select>
+          </label>
+          <label class="text-[11px] font-medium text-slate-600">
+            保存狀態／急迫度標記
+            <select id="manualStatus" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+              <option value="urgent">🔥 優先消耗（建議今明兩天用完）</option>
+              <option value="fridge_leftover" selected>🧊 冷藏剩料</option>
+              <option value="freezer_prep">❄️ 冷凍備料</option>
+              <option value="pantry_normal">📦 常溫常備</option>
+              <option value="consumed">✅ 已完食</option>
+            </select>
           </label>
           <label class="text-[11px] font-medium text-slate-600">
             拯救重量 (kg)
@@ -806,6 +895,10 @@
           <label class="text-[11px] font-medium text-slate-600">
             有效期限
             <input id="manualExpiry" type="date" class="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs">
+          </label>
+          <label class="text-[11px] font-medium text-slate-600 sm:col-span-2">
+            簡短做法或備註（選填）
+            <textarea id="manualNotes" rows="2" maxlength="240" placeholder="例：先乾鍋小火煸香 2 分鐘去生味，加水小火熬 25 分鐘；或加 2 顆蛋小火悶 5 分鐘成烘蛋" class="mt-1 w-full resize-none rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs"></textarea>
           </label>
           <button type="submit" class="sm:col-span-2 mt-1 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">
             加入惜食存摺
@@ -862,9 +955,14 @@
     </div>
   </div>
 
+  <!-- Floating Back to Top Button -->
+  <button id="btnBackToTop" type="button" aria-label="回到頁面頂部" title="回到頂部" class="fixed bottom-6 left-6 z-40 hidden w-10 h-10 rounded-full bg-white/95 hover:bg-brand-600 text-slate-600 hover:text-white border border-brand-200 shadow-lg flex items-center justify-center transition">
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
+
   <!-- Notification Toast -->
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg">
-    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 pointer-events-none transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg max-w-[85vw]">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
     <span id="toastMsg">通知訊息</span>
   </div>
 
@@ -1198,6 +1296,52 @@
     let preservationChartInstance = null;
     let scanToken = 0;
     let logs = loadLogs();
+    let toastTimer = null;
+    let skipCurrentScan = null;
+    let currentHeroMode = 'photo';
+
+    function refreshIcons() {
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function switchHeroMode(mode) {
+      currentHeroMode = mode === 'chat' ? 'chat' : 'photo';
+      const photoPanel = document.getElementById('heroPanel-photo');
+      const chatPanel = document.getElementById('heroPanel-chat');
+      const photoTab = document.getElementById('heroTab-photo');
+      const chatTab = document.getElementById('heroTab-chat');
+      if (!photoPanel || !chatPanel) return;
+
+      const isChat = currentHeroMode === 'chat';
+      photoPanel.classList.toggle('hidden', isChat);
+      chatPanel.classList.toggle('hidden', !isChat);
+
+      photoTab.setAttribute('aria-selected', String(!isChat));
+      chatTab.setAttribute('aria-selected', String(isChat));
+
+      photoTab.className = !isChat
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-700 transition flex items-center gap-1.5';
+      chatTab.className = isChat
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition flex items-center gap-1.5'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-brand-700 transition flex items-center gap-1.5';
+
+      setActiveQuickNav(isChat ? 'chatSection' : 'snapSection');
+      if (isChat) {
+        const input = document.getElementById('recipeChatInput');
+        if (input) setTimeout(() => input.focus(), 80);
+      }
+      refreshIcons();
+    }
+
+    function setActiveQuickNav(targetKey) {
+      document.querySelectorAll('.quick-nav-pill').forEach((pill) => {
+        const isActive = pill.dataset.navTarget === targetKey;
+        pill.setAttribute('aria-current', isActive ? 'true' : 'false');
+      });
+    }
 
     function loadLogs() {
       try {
@@ -1229,7 +1373,7 @@
       if (isSoundMuted) {
         document.getElementById('soundIcon').setAttribute('data-lucide', 'volume-x');
       }
-      lucide.createIcons();
+      refreshIcons();
       setupEventListeners();
       renderLogs();
       updateCumulativeStats();
@@ -1269,15 +1413,59 @@
 
       // Camera Modal Controls
       document.getElementById('btnOpenCam').addEventListener('click', startWebcam);
-      document.getElementById('btnCloseCam').addEventListener('click', stopWebcam);
+      document.getElementById('btnCloseCam').addEventListener('click', () => closeModal('cameraModal', stopWebcam));
       document.getElementById('btnCaptureSnap').addEventListener('click', captureWebcamSnapshot);
       document.getElementById('btnSwitchCam').addEventListener('click', toggleCameraFacing);
+
+      // Skip scan animation
+      const skipBtn = document.getElementById('btnSkipScan');
+      if (skipBtn) {
+        skipBtn.addEventListener('click', () => {
+          if (typeof skipCurrentScan === 'function') skipCurrentScan();
+        });
+      }
+
+      // Quick Navigation Pills & Scroll Spy
+      document.querySelectorAll('.quick-nav-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const mode = pill.dataset.navMode;
+          if (mode) switchHeroMode(mode);
+          setActiveQuickNav(pill.dataset.navTarget);
+        });
+      });
+
+      const backToTopBtn = document.getElementById('btnBackToTop');
+      if (backToTopBtn) {
+        window.addEventListener('scroll', () => {
+          backToTopBtn.classList.toggle('hidden', window.scrollY < 360);
+        }, { passive: true });
+        backToTopBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+          const visible = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (!visible.length) return;
+          const id = visible[0].target.id;
+          if (id === 'snapSection') {
+            setActiveQuickNav(currentHeroMode === 'chat' ? 'chatSection' : 'snapSection');
+          } else {
+            setActiveQuickNav(id);
+          }
+        }, { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] });
+        ['snapSection', 'mealPlannerSection', 'zwCoachSection'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) sectionObserver.observe(el);
+        });
+      }
 
       // Voice Synthesizer Controls
       document.getElementById('btnPlayVoice').addEventListener('click', speakCurrentAnalysis);
       document.getElementById('btnStopVoice').addEventListener('click', stopSpeaking);
 
-      // Sound toggle (also controls speech)
+      // Sound toggle (also controls speech & background music)
       document.getElementById('btnSoundMute').addEventListener('click', () => {
         isSoundMuted = !isSoundMuted;
         try {
@@ -1288,15 +1476,55 @@
         const icon = document.getElementById('soundIcon');
         if (isSoundMuted) {
           stopSpeaking();
+          if (window.zwBgMusic && window.zwBgMusic.playing) {
+            window.zwBgMusic.stop();
+          }
           icon.setAttribute('data-lucide', 'volume-x');
-          showToast('靜音模式已開啟（含語音播報）');
+          showToast('靜音模式已開啟（含語音播報與背景輕音樂）');
         } else {
           icon.setAttribute('data-lucide', 'volume-2');
           playSound('beep');
           showToast('音效與語音播報已開啟');
         }
-        lucide.createIcons();
+        refreshIcons();
       });
+
+      // Single-entry actions & filter in stats modal
+      document.getElementById('logHistoryList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-log-delete]');
+        if (delBtn) {
+          deleteLogById(delBtn.getAttribute('data-log-delete'));
+          return;
+        }
+        const statusBtn = e.target.closest('[data-log-cycle-status]');
+        if (statusBtn) {
+          cycleLogStatus(statusBtn.getAttribute('data-log-cycle-status'));
+          return;
+        }
+        const saveNoteBtn = e.target.closest('[data-log-save-note]');
+        if (saveNoteBtn) {
+          const id = saveNoteBtn.getAttribute('data-log-save-note');
+          const card = saveNoteBtn.closest('[data-log-card]');
+          const ta = card && card.querySelector('[data-log-note-input]');
+          if (ta) saveLogNote(id, ta.value);
+        }
+      });
+
+      const logFilterBar = document.getElementById('logFilterBar');
+      if (logFilterBar) {
+        logFilterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-log-filter]');
+          if (!btn) return;
+          activeLogFilter = btn.getAttribute('data-log-filter') || 'all';
+          logFilterBar.querySelectorAll('.log-filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-log-filter') === activeLogFilter;
+            b.className = active
+              ? 'log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-600 text-white transition'
+              : 'log-filter-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition';
+          });
+          renderLogs();
+        });
+      }
 
       // Log & Badge Modals
       document.getElementById('toggleStatsModalBtn').addEventListener('click', () => openModal('statsModal'));
@@ -1356,6 +1584,7 @@
       document.getElementById('chatClearBtn').addEventListener('click', () => {
         const messages = document.getElementById('recipeChatMessages');
         messages.innerHTML = '';
+        addChatMessage('對話已清除！請輸入你手邊的食材、想做的異國料理（義式／法式／墨西哥）或惜食疑問。', 'assistant');
         chatInput.value = '';
         chatInput.focus();
       });
@@ -1368,8 +1597,8 @@
 
       const bubble = document.createElement('div');
       bubble.className = role === 'user'
-        ? 'max-w-[85%] rounded-2xl rounded-tr-md bg-brand-600 text-white px-3 py-2 text-xs whitespace-pre-wrap'
-        : 'max-w-[85%] rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3 py-2 text-xs text-slate-700 whitespace-pre-wrap';
+        ? 'max-w-[85%] rounded-2xl rounded-tr-md bg-brand-600 text-white px-3 py-2 text-xs whitespace-pre-wrap leading-relaxed'
+        : 'max-w-[85%] rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3 py-2 text-xs text-slate-700 whitespace-pre-wrap leading-relaxed';
       bubble.textContent = text;
 
       row.appendChild(bubble);
@@ -1400,32 +1629,52 @@
     function buildTextRecipeReply(text) {
       const normalized = text.toLowerCase();
 
-      if (/義大利|義麵|意大利|pasta|risotto/.test(normalized)) {
-        if (/義大利麵|pasta|義麵|意大利麵/.test(normalized)) {
-          return '義大利麵重點：煮水每公升加約 10 克鹽，麵條煮至比包裝少 1–2 分鐘；取 1～2 杞子湯匙義大利麵水，與番茄醬在鍋中搖動乳化。建議優先準備番茄、蒜、橄欖油、鹽與義大利麵，起鍋時依喜好加起司或九層塔。';
+      if (/義大利|義麵|意大利|pasta|risotto|cacio|carbonara/.test(normalized)) {
+        if (/義大利麵|pasta|義麵|意大利麵|cacio|carbonara/.test(normalized)) {
+          return '🇮🇹 義大利麵核心技巧：\n1. 煮麵水每公升加約 10 克鹽，煮至比包裝少 1–2 分鐘（留一點微硬芯）。\n2. 保留 1～2 大匙煮麵澱粉水，把麵直接移入醬汁鍋中翻拌搖勻乳化，絕不淋在盤子上才拌。\n3. 經典配料保持精簡（如好橄欖油、蒜、番茄、鹽與九層塔），少量優質食材勝過過度堆疊。';
         }
         if (/燉飯|risotto/.test(normalized)) {
-          return '義式燉飯：先以中小火將 Arborio 或 Carnaroli 米炒至邊緣透亮，再分次加入熱高湯，攪拌至米粒核心有咬勁、表面呈流動狀。關火後加入冷奶油與帕瑪森起司攪勻，靜置半分鐘即可。';
+          return '🇮🇹 義式燉飯（Risotto）重點：\n1. 先以中小火將 Arborio 或 Carnaroli 米炒香至邊緣微透亮，嗆入白酒收乾。\n2. 分次舀入熱高湯慢煮約 17–20 分鐘，米芯保有微彈咬勁、質地呈流動波浪狀（all\'onda）。\n3. 關火後拌入冰奶油與帕瑪森起司（Mantecatura），靜置半分鐘即可盛盤。';
         }
-        return '義大利料理主軸是少而精：選季節食材與好橄欖油，不要堆疊太多調味。義大利麵要用澱粉水乳化醬汁；燉飯要分次加入熱高湯並在關火後加入奶油、起司鎮定質地。';
+        return '🇮🇹 義大利料理講究「少而精」與惜食精神（Cucina Povera）：\n• 義大利麵必用澱粉水在鍋內完成乳化。\n• 燉飯以熱高湯分次收煮、關火後下冷奶油與起司增滑。\n• 隔夜硬麵包、豆類與當季蔬菜很適合做成托斯卡尼麵包湯（Ribollita）或麵包沙拉（Panzanella）。';
+      }
+
+      if (/法式|法國|紅酒燉牛肉|勃艮第|歐姆蛋|舒芙蕾|鹹派|洋蔥湯|普羅旺斯|油封|鍋底|bistro|french|bourguignon|omelet|quiche|ratatouille|mirepoix/.test(normalized)) {
+        if (/歐姆蛋|omelet/.test(normalized)) {
+          return '🇫🇷 法式嫩歐姆蛋（French Omelet）：\n熱鍋下奶油起泡但未焦黃時倒入打勻蛋液，持續快速小幅搖鍋並攪動，約 90 秒在蛋面仍微滑嫩時捲起，追求表面零上色、內部綿密如奶油。';
+        }
+        if (/燉牛肉|紅酒|bourguignon|coq au vin|紅酒燉雞/.test(normalized)) {
+          return '🇫🇷 法式紅酒慢燉（Bourguignon / Coq au Vin）：\n肉塊分批大火煎出焦香鍋底（Fond）→ 炒香法式三寶 Mirepoix（洋蔥 2：胡蘿蔔 1：芹菜 1）與番茄糊 → 倒入不甜紅酒與高湯小火慢燉至叉子可輕鬆穿透；蘑菇與珍珠洋蔥另外炒香最後拌入，隔天復熱更入味！';
+        }
+        return '🇫🇷 法式料理核心文法（五拍鍋底醬汁）：\n1. 煎香主食材取出靜置 → 保留鍋底焦香層（Fond，千萬別洗掉）。\n2. 倒入紅／白酒或高湯刮起鍋底（Deglaze）並濃縮收汁（濃縮後再調味避免過鹹）。\n3. 關火拌入冰奶油乳化增亮（Monter au beurre），最後滴幾滴酸度提味。\n💡 邊角洋蔥、紅蘿蔔與芹菜（2:1:1 Mirepoix）就是法式高湯與燉菜的黃金基底！';
+      }
+
+      if (/墨西哥|塔可|玉米餅|莎莎|莫雷|乾辣椒|起司烤餅|taco|salsa|mole|tortilla|masa|quesadilla|mexican|pico/.test(normalized)) {
+        if (/莎莎|salsa|pico/.test(normalized)) {
+          return '🇲🇽 墨西哥莎莎醬兩大流派：\n• 清爽生莎莎（Pico de Gallo）：番茄、白洋蔥、辣椒、香菜切丁，拌萊姆汁與鹽靜置 10 分鐘，清脆解膩。\n• 炙烤熟莎莎（Salsa Asada）：番茄、洋蔥、蒜頭與辣椒直接乾鍋烙烤至微焦黑後打泥，可再入熱油快炒（Sofreír）深化香氣。';
+        }
+        if (/玉米餅|tortilla|masa|塔可|taco/.test(normalized)) {
+          return '🇲🇽 墨西哥玉米餅（Tortilla）與塔可：\n• 傳統使用鹼化玉米粉（Masa Harina）：2 杯粉配約 1.5 杯溫水與少許鹽，靜置 15 分鐘壓平後，乾熱鍋兩面各烙約 45 秒／30 秒／15 秒至鼓起。\n• 若買不到 Masa，也可用麵粉製作北墨麵粉餅，搭配萊姆、白洋蔥碎、香菜與紅洋蔥醋漬即可重現道地靈魂！';
+        }
+        return '🇲🇽 墨西哥料理三大支柱：鹼化玉米（Masa）、乾辣椒風味庫（重點是果香與煙燻味，而非死辣）、以及活生生的莎莎醬系統。\n• 乾辣椒（Ancho／Guajillo 等）先去籽乾鍋烘香 20–30 秒（勿烤焦），熱水泡軟打醬。\n• 零浪費小招：隔夜燉豆壓碎加少許油炒香做成「墨西哥炒豆泥（Refried Beans）」，配烤餅或炒飯超百搭！';
       }
 
       if (/蔬菜皮|菜皮|切邊|邊角料|剩菜/.test(normalized)) {
         const scrapRecipes = MP_RECIPES.filter((recipe) => recipe.scrap).slice(0, 3);
         if (scrapRecipes.length) {
-          return `可以善用蔬菜邊角料，推薦：${scrapRecipes.map((recipe) => `${recipe.name}（約 ${recipe.time} 分鐘）`).join('、')}。先確認清洗乾淨、無黴斑或腐敗，再依保存狀態選擇熬湯、炒製或烤製。`;
+          return `🥕 善用蔬菜邊角料推薦：\n${scrapRecipes.map((recipe, idx) => `${idx + 1}. ${recipe.name}（約 ${recipe.time} 分鐘）`).join('\n')}\n先確認清洗乾淨、無黴斑或腐敗，再依保存狀態選擇熬湯、炒製或烤製。`;
         }
       }
 
       const matches = findTextRecipe(text);
       if (matches.length) {
-        return `依你的需求可試：${matches.map((recipe, index) => {
+        return `依你的需求推薦以下食譜：\n${matches.map((recipe, index) => {
           const ingredients = recipe.ing.map((item) => item.n).join('、');
-          return `${index + 1}. ${recipe.name}（約 ${recipe.time} 分鐘）\\n食材：${ingredients}`;
-        }).join('\\n')}\\n先確認過敏原與冰箱食材的新鮮度，再依食材份量調整。`;
+          return `${index + 1}. ${recipe.name}（約 ${recipe.time} 分鐘）\n   食材：${ingredients}`;
+        }).join('\n')}\n\n提醒：請先確認過敏原與冰箱食材的新鮮度，再依用餐人數調整份量。`;
       }
 
-      return '請再提供可用食材、料理類型、用餐人數或過敏原，例如：「有番茄和雞蛋，兩人份、不吃辣、只要 20 分鐘內」。';
+      return '請告訴我你手邊有的食材、想學的料理風格（台式／義式／法式／墨西哥），或飲食限制，例如：「有番茄和雞蛋，20 分鐘內完成」或「教我法式鍋底醬汁」。';
     }
 
     let lastFocusedElement = null;
@@ -1612,13 +1861,36 @@
         "生成主廚專屬零剩食食譜與保存法..."
       ];
       let stepIdx = 0;
+      scanStepText.innerText = steps[0];
 
-      const timer = setInterval(() => {
+      let timer = null;
+      const finishScan = () => {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+        skipCurrentScan = null;
+        if (token !== scanToken) return;
+        progressBar.style.width = '100%';
+        scanningIndicator.classList.add('hidden');
+        scannerLine.classList.add('hidden');
+        renderDashboard(data);
+        playSound('success');
+        if (!isSoundMuted) {
+          setTimeout(() => {
+            if (token === scanToken) speakCurrentAnalysis();
+          }, 500);
+        }
+      };
+
+      skipCurrentScan = finishScan;
+
+      timer = setInterval(() => {
         if (token !== scanToken) {
           clearInterval(timer);
           return;
         }
-        progress += 28;
+        progress += 30;
         stepIdx++;
         if (steps[stepIdx]) {
           scanStepText.innerText = steps[stepIdx];
@@ -1628,20 +1900,10 @@
 
         if (progress >= 100) {
           clearInterval(timer);
-          setTimeout(() => {
-            if (token !== scanToken) return;
-            scanningIndicator.classList.add('hidden');
-            scannerLine.classList.add('hidden');
-            renderDashboard(data);
-            playSound('success');
-            if (!isSoundMuted) {
-              setTimeout(() => {
-                if (token === scanToken) speakCurrentAnalysis();
-              }, 600);
-            }
-          }, 400);
+          timer = null;
+          setTimeout(finishScan, 250);
         }
-      }, 550);
+      }, 380);
     }
 
     /* =====================================================================
@@ -1668,7 +1930,12 @@
       document.getElementById('statWeight').innerText = data.weight;
       document.getElementById('statRecyclableRate').innerText = data.recyclableRate;
       document.getElementById('carbonOffsetVal').innerHTML = `${data.carbonOffset} <span class="text-xs font-medium text-slate-500">kg CO₂e</span>`;
+      const equivKm = (Math.abs(Number(data.carbonOffset) || 0) * 4.8).toFixed(1);
+      const carbonEquivEl = document.getElementById('carbonEquivText');
+      if (carbonEquivEl) carbonEquivEl.textContent = `相當於少開車行駛 ${equivKm} 公里`;
       document.getElementById('moneySavedVal').innerHTML = `NT$ ${data.moneySaved} <span class="text-xs font-medium text-slate-500">元</span>`;
+      const moneySubEl = document.getElementById('moneySavedSubText');
+      if (moneySubEl) moneySubEl.textContent = `食材善用率達 ${data.recyclableRate}，大幅減少備料耗損`;
       document.getElementById('speechTranscript').innerText = `"${data.voiceText}"`;
 
       // Score circle
@@ -1996,7 +2263,24 @@
 
     /* =====================================================================
        CHEF SCRAP LOG & GAMIFIED IMPACT (Local Storage)
+       參考 GitHub Skills: cooklang/cooklang-skills (pantry), clawic/skills (meal-planner),
+       DedInc/chef-agentic-skills (chef-zero-waste) & plan-zero-waste-kitchen
        ===================================================================== */
+    const STORAGE_STATUS_META = {
+      urgent: { label: '🔥 優先消耗', badgeClass: 'bg-rose-100 text-rose-700 border-rose-200', priority: 0 },
+      fridge_leftover: { label: '🧊 冷藏剩料', badgeClass: 'bg-sky-100 text-sky-700 border-sky-200', priority: 1 },
+      freezer_prep: { label: '❄️ 冷凍備料', badgeClass: 'bg-indigo-100 text-indigo-700 border-indigo-200', priority: 2 },
+      pantry_normal: { label: '📦 常溫常備', badgeClass: 'bg-slate-100 text-slate-600 border-slate-200', priority: 3 },
+      consumed: { label: '✅ 已完食', badgeClass: 'bg-emerald-100 text-emerald-700 border-emerald-200', priority: 4 }
+    };
+    const LOG_STATUS_ORDER = ['urgent', 'fridge_leftover', 'freezer_prep', 'pantry_normal', 'consumed'];
+    const PANTRY_STATUS_ORDER = ['urgent', 'fridge_leftover', 'freezer_prep', 'pantry_normal'];
+    let activeLogFilter = 'all';
+
+    function getStatusMeta(status) {
+      return STORAGE_STATUS_META[status] || null;
+    }
+
     function newEntryId() {
       return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     }
@@ -2033,10 +2317,19 @@
       if (btn.disabled) return;
       playSound('beep');
 
+      const firstRecipe = currentAnalysis.recipes && currentAnalysis.recipes[0];
+      const defaultNotes = firstRecipe
+        ? `推薦作法（${firstRecipe.title}）：${firstRecipe.steps && firstRecipe.steps[0] ? firstRecipe.steps[0] : firstRecipe.description}`
+        : '';
+      const defaultStatus = /即期|熟|冰箱/.test(currentAnalysis.title || '') ? 'urgent' : 'fridge_leftover';
+
       const entry = {
         id: newEntryId(),
         date: new Date().toLocaleDateString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
         title: currentAnalysis.title,
+        category: '剩食再製',
+        status: defaultStatus,
+        notes: defaultNotes.slice(0, 240),
         score: currentAnalysis.score,
         grade: currentAnalysis.grade,
         carbon: Math.abs(currentAnalysis.carbonOffset),
@@ -2052,15 +2345,18 @@
       }
       btn.disabled = true;
       btn.innerHTML = '<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 已收錄';
-      lucide.createIcons();
+      refreshIcons();
       renderLogs();
       updateCumulativeStats();
-      showToast('🎉 成功收錄至「廚房惜食累計存摺」！');
+      showToast('🎉 成功收錄至「廚房惜食累計存摺」（含狀態標記與做法備註）！');
     }
 
     function addManualLog(e) {
       e.preventDefault();
       const title = document.getElementById('manualTitle').value.trim();
+      const category = document.getElementById('manualCategory').value || '剩食再製';
+      const status = document.getElementById('manualStatus').value || 'fridge_leftover';
+      const notes = document.getElementById('manualNotes').value.trim().slice(0, 240);
       const weightKg = parseFloat(document.getElementById('manualWeight').value);
       const carbon = parseFloat(document.getElementById('manualCarbon').value);
       const money = parseFloat(document.getElementById('manualMoney').value);
@@ -2075,6 +2371,9 @@
         id: newEntryId(),
         date: new Date().toLocaleDateString('zh-TW', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
         title: title,
+        category: category,
+        status: status,
+        notes: notes,
         score: null,
         grade: '手動登入',
         carbon: Number.isFinite(carbon) && carbon > 0 ? carbon : 0,
@@ -2088,43 +2387,122 @@
         return;
       }
       e.target.reset();
+      document.getElementById('manualCategory').value = '剩食再製';
+      document.getElementById('manualStatus').value = 'fridge_leftover';
       document.getElementById('manualWeight').value = '0.1';
       document.getElementById('manualCarbon').value = '0.1';
       document.getElementById('manualMoney').value = '0';
       renderLogs();
       updateCumulativeStats();
       playSound('success');
-      showToast('已加入手動紀錄，到期日會顯示在存摺中');
+      showToast('已加入惜食存摺（含保存狀態與做法備註）');
+    }
+
+    function cycleLogStatus(id) {
+      const item = logs.find(entry => entry.id === id);
+      if (!item) return;
+      const curIdx = LOG_STATUS_ORDER.indexOf(item.status || 'fridge_leftover');
+      const nextStatus = LOG_STATUS_ORDER[(curIdx + 1) % LOG_STATUS_ORDER.length];
+      item.status = nextStatus;
+      persistLogs();
+      renderLogs();
+      playSound('beep');
+      const meta = getStatusMeta(nextStatus);
+      showToast(`已切換「${item.title}」為 ${meta ? meta.label : nextStatus}`);
+    }
+
+    function saveLogNote(id, newNote) {
+      const item = logs.find(entry => entry.id === id);
+      if (!item) return;
+      item.notes = String(newNote || '').trim().slice(0, 240);
+      persistLogs();
+      renderLogs();
+      playSound('success');
+      showToast('做法／備註已儲存');
+    }
+
+    function deleteLogById(id) {
+      const idx = logs.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const [removed] = logs.splice(idx, 1);
+      if (!persistLogs()) {
+        logs.splice(idx, 0, removed);
+        return;
+      }
+      renderLogs();
+      updateCumulativeStats();
+      playSound('beep');
+      showToast(`已刪除「${removed.title}」`);
     }
 
     function renderLogs() {
       const list = document.getElementById('logHistoryList');
       list.innerHTML = '';
       if (logs.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">尚無紀錄，完成分析後點擊收錄即可累積！</p>';
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">尚無紀錄，完成分析後點擊收錄或下方手動新增即可累積！</p>';
         return;
       }
 
-      logs.forEach(item => {
-        const row = document.createElement('div');
-        row.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs gap-2';
+      const filtered = logs.filter(item => {
+        if (activeLogFilter === 'all') return true;
+        if (activeLogFilter === 'leftover_repurpose') return (item.category || '剩食再製') === '剩食再製';
+        return (item.status || 'fridge_leftover') === activeLogFilter;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">此篩選條件下尚無紀錄。</p>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.setAttribute('data-log-card', item.id);
+        card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-start justify-between gap-2';
 
         const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1 space-y-1';
+
+        const badgeRow = document.createElement('div');
+        badgeRow.className = 'flex flex-wrap items-center gap-1.5';
+
+        const catBadge = document.createElement('span');
+        catBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-brand-700 border border-emerald-200';
+        catBadge.textContent = `♻️ ${item.category || '剩食再製'}`;
+        badgeRow.appendChild(catBadge);
+
+        const statusKey = item.status || 'fridge_leftover';
+        const statusMeta = getStatusMeta(statusKey) || STORAGE_STATUS_META.fridge_leftover;
+        const statusBtn = document.createElement('button');
+        statusBtn.type = 'button';
+        statusBtn.setAttribute('data-log-cycle-status', item.id);
+        statusBtn.title = '點擊切換保存狀態／急迫度';
+        statusBtn.className = `text-[10px] font-bold px-2 py-0.5 rounded-full border cursor-pointer hover:opacity-85 transition ${statusMeta.badgeClass}`;
+        statusBtn.textContent = statusMeta.label;
+        badgeRow.appendChild(statusBtn);
+
         const title = document.createElement('div');
-        title.className = 'font-bold text-slate-800 break-words';
+        title.className = `font-bold break-words ${statusKey === 'consumed' ? 'line-through text-slate-400' : 'text-slate-800'}`;
         title.textContent = item.title;
+
         const meta = document.createElement('div');
-        meta.className = 'text-[11px] text-slate-500 mt-0.5';
+        meta.className = 'text-[11px] text-slate-500';
         const scoreText = (item.score === null || item.score === undefined)
           ? ` · ${item.grade || '手動登入'}`
           : ` · 評分: ${item.score}分 (${item.grade})`;
         const exp = expiryInfo(item.expiry);
         meta.textContent = `${item.date}${scoreText}${exp ? ` · ${exp.text}` : ''}`;
         if (exp) meta.classList.add(exp.className);
-        left.append(title, meta);
+
+        left.append(badgeRow, title, meta);
+
+        const rightWrap = document.createElement('div');
+        rightWrap.className = 'flex items-center gap-1.5 shrink-0';
 
         const right = document.createElement('div');
-        right.className = 'text-right shrink-0';
+        right.className = 'text-right';
         const carbon = document.createElement('span');
         carbon.className = 'font-bold text-emerald-600 block';
         carbon.textContent = `-${Number(item.carbon) || 0} kg CO₂`;
@@ -2133,9 +2511,60 @@
         money.textContent = `+NT$ ${Number(item.money) || 0}`;
         right.append(carbon, money);
 
-        row.append(left, right);
-        list.appendChild(row);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.setAttribute('data-log-delete', item.id);
+        delBtn.setAttribute('aria-label', `刪除 ${item.title}`);
+        delBtn.title = '刪除此筆紀錄';
+        delBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition';
+        delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+
+        rightWrap.append(right, delBtn);
+        topRow.append(left, rightWrap);
+        card.appendChild(topRow);
+
+        // Expandable cooking notes / leftover adaptation card
+        const details = document.createElement('details');
+        details.className = 'pt-2 border-t border-slate-200/80';
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer text-[11px] font-semibold text-brand-700 hover:text-brand-800 flex items-center justify-between select-none';
+        const hasNote = Boolean(item.notes && item.notes.trim());
+        summary.textContent = hasNote ? '📝 展開做法／備註（含火候、調味或改編想法）' : '＋ 補充簡短做法或備註（選填）';
+
+        const noteBody = document.createElement('div');
+        noteBody.className = 'mt-2 space-y-2';
+
+        if (hasNote) {
+          const noteText = document.createElement('p');
+          noteText.className = 'text-[11px] text-slate-700 bg-white border border-slate-200 rounded-lg p-2.5 leading-relaxed whitespace-pre-wrap';
+          noteText.textContent = item.notes;
+          noteBody.appendChild(noteText);
+        }
+
+        const editBox = document.createElement('div');
+        editBox.className = 'flex items-end gap-1.5';
+        const ta = document.createElement('textarea');
+        ta.rows = 2;
+        ta.maxLength = 240;
+        ta.setAttribute('data-log-note-input', 'true');
+        ta.placeholder = '記錄火候、調味比例或下次剩食改編靈感...';
+        ta.className = 'flex-1 resize-none rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[11px] text-slate-700 focus:border-brand-500';
+        ta.value = item.notes || '';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.setAttribute('data-log-save-note', item.id);
+        saveBtn.className = 'px-2.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-bold shrink-0 transition';
+        saveBtn.textContent = '儲存';
+
+        editBox.append(ta, saveBtn);
+        noteBody.appendChild(editBox);
+        details.append(summary, noteBody);
+        card.appendChild(details);
+
+        list.appendChild(card);
       });
+      refreshIcons();
     }
 
     function updateCumulativeStats() {
@@ -2146,6 +2575,12 @@
       document.getElementById('totalKgSaved').innerHTML = `${totalKg} <span class="text-xs font-medium">kg</span>`;
       document.getElementById('totalCo2Saved').innerHTML = `${totalCo2} <span class="text-xs font-medium">kg</span>`;
       document.getElementById('totalNtdSaved').innerHTML = `$${totalNtd} <span class="text-xs font-medium">NTD</span>`;
+
+      const badge = document.getElementById('logCountBadge');
+      if (badge) {
+        badge.textContent = String(logs.length);
+        badge.classList.toggle('hidden', logs.length === 0);
+      }
     }
 
     function clearAllLogs() {
@@ -2300,7 +2735,8 @@
       toast.classList.remove('translate-y-20', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
 
-      setTimeout(() => {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         toast.classList.remove('translate-y-0', 'opacity-100');
         toast.classList.add('translate-y-20', 'opacity-0');
       }, 3000);
@@ -2555,8 +2991,11 @@
         const uses = [];
         mpState.pantry.forEach(item => {
           if (!r.ing.some(i => mpIngMatches(i, item.name))) return;
-          const w = mpUrgencyWeight(mpDaysLeft(item.expiry, mealKey));
+          let w = mpUrgencyWeight(mpDaysLeft(item.expiry, mealKey));
           if (w === 0) return;
+          // 標記為「優先消耗」或「冷藏剩料」時提高排餐權重
+          if (item.status === 'urgent') w = Math.max(w, 5);
+          else if (item.status === 'fridge_leftover') w = Math.max(w, 2);
           const used = usage[item.id] || 0;
           score += (w * 3) / (1 + used * 1.5);
           uses.push(item.id);
@@ -2666,11 +3105,13 @@
     }
 
     /* ---------- 現有食材 ---------- */
-    function mpAddPantryItem(name, expiry) {
+    function mpAddPantryItem(name, expiry, status = 'fridge_leftover', notes = '') {
       const clean = String(name || '').trim().slice(0, 30);
       if (!clean) return false;
       if (mpState.pantry.some(p => p.name === clean)) return false;
-      mpState.pantry.push({ id: newEntryId(), name: clean, expiry: expiry || '' });
+      const validStatus = PANTRY_STATUS_ORDER.includes(status) ? status : 'fridge_leftover';
+      const cleanNotes = String(notes || '').trim().slice(0, 120);
+      mpState.pantry.push({ id: newEntryId(), name: clean, expiry: expiry || '', status: validStatus, notes: cleanNotes });
       return true;
     }
 
@@ -2682,6 +3123,9 @@
         return;
       }
       const sorted = [...mpState.pantry].sort((a, b) => {
+        const pa = (getStatusMeta(a.status) || STORAGE_STATUS_META.fridge_leftover).priority;
+        const pb = (getStatusMeta(b.status) || STORAGE_STATUS_META.fridge_leftover).priority;
+        if (pa !== pb) return pa - pb;
         const da = mpDaysLeft(a.expiry), db = mpDaysLeft(b.expiry);
         return (da === null ? 999 : da) - (db === null ? 999 : db);
       });
@@ -2693,47 +3137,69 @@
           else if (d === 0) badge = '<span class="text-amber-600 font-semibold">今天到期</span>';
           else badge = `<span class="${d <= 2 ? 'text-amber-600 font-semibold' : 'text-emerald-600'}">還有 ${d} 天</span>`;
         }
+        const statusKey = item.status || 'fridge_leftover';
+        const statusMeta = getStatusMeta(statusKey) || STORAGE_STATUS_META.fridge_leftover;
+        const noteBlock = item.notes
+          ? `<details class="mt-1.5 pt-1.5 border-t border-slate-200/70"><summary class="cursor-pointer text-[10px] font-semibold text-brand-700 hover:text-brand-800 select-none">📝 展開做法／備註</summary><p class="mt-1 text-[11px] text-slate-600 bg-white rounded-md border border-slate-200/80 px-2 py-1.5 leading-relaxed whitespace-pre-wrap">${mpEsc(item.notes)}</p></details>`
+          : '';
         return `
-          <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs">
-            <div class="min-w-0">
-              <div class="font-semibold text-slate-800 truncate">${mpEsc(item.name)}</div>
-              <div class="text-[11px]">${badge}</div>
+          <li class="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-semibold text-slate-800 truncate">${mpEsc(item.name)}</span>
+                  <button type="button" data-mp-cycle-status="${mpEsc(item.id)}" title="點擊切換保存狀態／急迫度" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border cursor-pointer hover:opacity-85 transition ${statusMeta.badgeClass}">${statusMeta.label}</button>
+                </div>
+                <div class="text-[11px]">${badge}</div>
+              </div>
+              <button type="button" data-mp-remove="${mpEsc(item.id)}" aria-label="移除 ${mpEsc(item.name)}" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <button data-mp-remove="${mpEsc(item.id)}" aria-label="移除 ${mpEsc(item.name)}" class="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+            ${noteBlock}
           </li>`;
       }).join('');
     }
 
     function mpImportFromLogs() {
-      const candidates = (typeof logs !== 'undefined' ? logs : []).filter(l => l && l.title);
+      const candidates = (typeof logs !== 'undefined' ? logs : []).filter(l => l && l.title && l.status !== 'consumed');
       let added = 0;
       candidates.forEach(l => {
         const d = mpDaysLeft(l.expiry);
         if (d !== null && d < 0) return;   // 已過期的不匯入
-        if (mpAddPantryItem(l.title, l.expiry)) added++;
+        if (mpAddPantryItem(l.title, l.expiry, l.status || 'fridge_leftover', l.notes || '')) added++;
       });
       if (added === 0) {
-        showToast(candidates.length ? '存摺裡的品項都已經在清單中（或已過期）' : '惜食存摺目前沒有紀錄可以匯入');
+        showToast(candidates.length ? '存摺裡的品項都已經在清單中（或已過期／完食）' : '惜食存摺目前沒有紀錄可以匯入');
         return;
       }
       mpSave();
       mpRenderPantry();
-      lucide.createIcons();
+      refreshIcons();
       playSound('success');
-      showToast(`已從惜食存摺匯入 ${added} 項食材`);
+      showToast(`已從惜食存摺匯入 ${added} 項食材（含保存狀態與做法備註）`);
     }
 
     function mpLoadSamplePantry() {
       const base = mpDateKey(mpToday());
-      const sample = [['番茄', 1], ['隔夜白飯', 1], ['熟透香蕉', 1], ['高麗菜', 2], ['雞骨架', 3], ['板豆腐', 4], ['紅蘿蔔', 6], ['蔬菜邊角料', 2]];
+      const sample = [
+        ['番茄', 1, 'urgent', '表皮已軟化，切大塊加蒜末小火慢煨 15 分鐘直接變義式紅醬'],
+        ['隔夜白飯', 1, 'urgent', '冷藏過的水分較少，大火快炒最易粒粒分明，起鍋前鍋邊嗆醬油'],
+        ['熟透香蕉', 1, 'urgent', '甜度已達高峰，壓泥拌燕麥免加糖即可平底鍋小火煎鬆餅'],
+        ['高麗菜', 2, 'fridge_leftover', '外葉偏硬可切絲煮湯或做大阪燒，嫩芯適合大火清炒'],
+        ['雞骨架', 3, 'freezer_prep', '刀背敲裂骨節後滾水大火沖煮 40 分鐘，可乳化成濃白拉麵湯底'],
+        ['板豆腐', 4, 'fridge_leftover', '浸過濾水冷藏並每日換水；手捏成粗碎炒蛋或煎餅最入味'],
+        ['紅蘿蔔', 6, 'pantry_normal', '連皮刷淨切絲做成金平牛蒡，皮不浪費且更添甘甜'],
+        ['蔬菜邊角料', 2, 'freezer_prep', '洋蔥皮與菜梗先乾鍋小火煸香 2 分鐘，再加水慢熬清甜高湯']
+      ];
       let added = 0;
-      sample.forEach(([name, days]) => { if (mpAddPantryItem(name, mpDateKey(mpAddDays(base, days)))) added++; });
+      sample.forEach(([name, days, status, notes]) => {
+        if (mpAddPantryItem(name, mpDateKey(mpAddDays(base, days)), status, notes)) added++;
+      });
       mpSave();
       mpRenderPantry();
-      lucide.createIcons();
-      showToast(added ? `已載入 ${added} 項示範食材，可以按「產生菜單推薦」試試看` : '示範食材已經在清單中了');
+      refreshIcons();
+      showToast(added ? `已載入 ${added} 項示範食材（含保存狀態與做法備註），可按「產生菜單推薦」` : '示範食材已經在清單中了');
     }
 
     /* ---------- 菜單 ---------- */
@@ -2778,8 +3244,12 @@
             return `<span class="text-[10px] px-1.5 py-0.5 rounded ${urgent ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">用掉 ${mpEsc(p.name)}</span>`;
           }).join('');
           const warn = allowed.has(r.id) ? '' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">不符合目前的飲食設定，建議換一道</span>';
+          const ingItemsHtml = r.ing.map(i => {
+            const have = mpState.pantry.some(p => mpIngMatches(i, p.name) && (mpDaysLeft(p.expiry, mealKey) ?? 0) >= 0);
+            return `<li class="flex items-center justify-between gap-2 text-[10px] ${have ? 'text-emerald-700 font-medium' : 'text-slate-600'}"><span>${have ? '✓ ' : '• '}${mpEsc(i.n)}</span><span class="shrink-0 text-slate-400">${mpFormatQty(i.q * servings, i.u)}</span></li>`;
+          }).join('');
           return `
-            <div class="flex-1 min-w-0 rounded-xl border ${allowed.has(r.id) ? 'border-slate-200 bg-slate-50' : 'border-rose-300 bg-rose-50'} p-2.5">
+            <div class="flex-1 min-w-0 rounded-xl border ${allowed.has(r.id) ? 'border-slate-200 bg-slate-50/90 hover:border-brand-300' : 'border-rose-300 bg-rose-50'} p-2.5 transition">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-[10px] font-semibold text-slate-400">${slotName}</div>
@@ -2791,6 +3261,10 @@
                 </button>
               </div>
               ${useChips || warn ? `<div class="flex flex-wrap gap-1 mt-1.5">${warn}${useChips}</div>` : ''}
+              <details class="mt-2 pt-1.5 border-t border-slate-200/70">
+                <summary class="cursor-pointer text-[10px] font-semibold text-brand-700 hover:text-brand-800 select-none">查看所需食材（${r.ing.length} 項）</summary>
+                <ul class="mt-1.5 space-y-0.5">${ingItemsHtml}</ul>
+              </details>
             </div>`;
         }).join('');
         html += `
@@ -2971,21 +3445,40 @@
         e.preventDefault();
         const nameEl = document.getElementById('mpPantryName');
         const expEl = document.getElementById('mpPantryExpiry');
-        if (!mpAddPantryItem(nameEl.value, expEl.value)) {
+        const statusEl = document.getElementById('mpPantryStatus');
+        const notesEl = document.getElementById('mpPantryNotes');
+        if (!mpAddPantryItem(nameEl.value, expEl.value, statusEl.value, notesEl.value)) {
           showToast(nameEl.value.trim() ? '這個食材已經在清單裡了' : '請輸入食材名稱');
           return;
         }
         nameEl.value = '';
         expEl.value = '';
+        notesEl.value = '';
         mpSave();
         mpRenderPantry();
         mpRenderShopping();
-        lucide.createIcons();
+        refreshIcons();
         playSound('beep');
         nameEl.focus();
       });
 
       document.getElementById('mpPantryList').addEventListener('click', e => {
+        const cycleBtn = e.target.closest('[data-mp-cycle-status]');
+        if (cycleBtn) {
+          const id = cycleBtn.getAttribute('data-mp-cycle-status');
+          const item = mpState.pantry.find(p => p.id === id);
+          if (item) {
+            const cur = PANTRY_STATUS_ORDER.indexOf(item.status || 'fridge_leftover');
+            item.status = PANTRY_STATUS_ORDER[(cur + 1) % PANTRY_STATUS_ORDER.length];
+            mpSave();
+            mpRenderPantry();
+            refreshIcons();
+            playSound('beep');
+            const meta = getStatusMeta(item.status);
+            showToast(`「${item.name}」狀態已切換為 ${meta ? meta.label : item.status}`);
+          }
+          return;
+        }
         const btn = e.target.closest('[data-mp-remove]');
         if (!btn) return;
         const id = btn.getAttribute('data-mp-remove');
@@ -3027,6 +3520,23 @@
     window.addEventListener('DOMContentLoaded', mpInit);
 
     // ===== Zero-Waste Kitchen Coach (plan-zero-waste-kitchen style) =====
+    const ZW_CHECKLIST_KEY = 'zwCoach_weekly_checked';
+
+    function zwLoadChecked() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(ZW_CHECKLIST_KEY) || '[]');
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function zwSaveChecked(set) {
+      try {
+        localStorage.setItem(ZW_CHECKLIST_KEY, JSON.stringify([...set]));
+      } catch (e) {}
+    }
+
     function zwBuildPlan(household, commonWaste) {
       const h = (household || '').trim();
       const cw = (commonWaste || '').trim();
@@ -3076,30 +3586,39 @@
       const cwNote = cw ? `\n\n**你提到常丟**：${cw.replace(/\n/g, ' ')}` : '\n\n**你提到常丟**：未填（建議先做一週浪費記錄）。';
       return `## 你的最大勝利${cwNote}${note}\n\n${wins}\n\n## 採買習慣\n${shopping}\n\n## 保存指南\n${storage}\n\n## 邊角料與剩菜\n${scraps}\n\n## 每週 10 分鐘檢查\n${weekly}\n`;
     }
+
     function zwRender() {
       const h = document.getElementById('zwHousehold').value;
       const cw = document.getElementById('zwCommonWaste').value;
       const out = document.getElementById('zwOutput');
       if (!out) return;
-      const md = zwBuildPlan(h, cw);
-      // simple markdown-ish to HTML
+      // Escape user input before converting markdown to HTML to prevent XSS
+      const md = zwBuildPlan(mpEsc(h), mpEsc(cw));
+      const checkedSet = zwLoadChecked();
+      let checkIdx = 0;
+
       let html = md
         .replace(/^### (.+)$/gm, '<h4 class="font-bold text-slate-800 mt-2">$1</h4>')
-        .replace(/^## (.+)$/gm, '<h3 class="font-bold text-slate-900 mt-3">$1</h3>')
-        .replace(/^\> (.+)$/gm, '<p class="text-slate-500 italic">$1</p>')
+        .replace(/^## (.+)$/gm, '<h3 class="font-bold text-slate-900 mt-3 pt-2 border-t border-slate-100 first:border-t-0 first:pt-0">$1</h3>')
+        .replace(/^&gt; (.+)$/gm, '<p class="text-slate-500 italic bg-slate-50 px-2.5 py-1.5 rounded-lg">$1</p>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/^- \[ \] (.+)$/gm, '<div class="flex gap-2"><span>☐</span><span>$1</span></div>')
+        .replace(/^- \[ \] (.+)$/gm, (_, label) => {
+          const idx = String(checkIdx++);
+          const isChecked = checkedSet.has(idx);
+          return `<label class="flex items-start gap-2 cursor-pointer py-0.5 ${isChecked ? 'line-through text-slate-400' : 'text-slate-700'}"><input type="checkbox" data-zw-check="${idx}" ${isChecked ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"><span>${label}</span></label>`;
+        })
         .replace(/^- (.+)$/gm, '<div class="flex gap-2"><span class="text-brand-600">•</span><span>$1</span></div>')
-        .replace(/^\d+\. \*\*(.+?)\*\*：/gm, '<div class="mt-1"><span class="font-semibold">$&</span></div>')
+        .replace(/^\d+\. <strong>(.+?)<\/strong>：/gm, '<div class="mt-1"><span class="font-semibold text-slate-900">$&</span></div>')
         .replace(/\n\n/g, '<br><br>')
         .replace(/\n/g, '<br>');
-      // table basic (very rough)
+
+      // Basic table rendering
       html = html.replace(/\| 食材類型 \|[\s\S]*?(?=<br><br>|$)/, (m) => {
         const lines = m.split('<br>').filter(Boolean);
         if (lines.length < 2) return m;
         const rows = lines.filter(l => l.includes('|') && !/^\|[-\s|]+\|$/.test(l.replace(/<[^>]+>/g,'')));
         if (rows.length < 2) return m;
-        let t = '<div class="overflow-x-auto"><table class="w-full text-[11px] border border-slate-200 rounded-lg overflow-hidden"><tbody>';
+        let t = '<div class="overflow-x-auto my-2"><table class="w-full text-[11px] border border-slate-200 rounded-lg overflow-hidden"><tbody>';
         rows.forEach((r, i) => {
           const cells = r.split('|').map(c => c.replace(/<[^>]+>/g,'').trim()).filter(Boolean);
           const tag = i === 0 ? 'th' : 'td';
@@ -3109,18 +3628,45 @@
         t += '</tbody></table></div>';
         return t;
       });
-      out.innerHTML = html || '<p class="text-slate-400">無法產生，請再試一次。</p>';
+
+      const doneCount = checkedSet.size;
+      const progressBar = checkIdx > 0
+        ? `<div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]"><span class="font-semibold text-brand-700" id="zwCheckProgress">每週檢查進度：已完成 ${doneCount} / ${checkIdx} 項</span><button type="button" id="zwResetChecks" class="text-slate-400 hover:text-slate-700 underline">重置勾選</button></div>`
+        : '';
+
+      out.innerHTML = (html || '<p class="text-slate-400">無法產生，請再試一次。</p>') + progressBar;
       try { localStorage.setItem('zwCoach_household', h); localStorage.setItem('zwCoach_commonWaste', cw); } catch(e) {}
     }
+
     (function initZwCoach(){
       const hEl = document.getElementById('zwHousehold');
       const cEl = document.getElementById('zwCommonWaste');
-      if (!hEl || !cEl) return;
+      const outEl = document.getElementById('zwOutput');
+      if (!hEl || !cEl || !outEl) return;
       try {
         hEl.value = localStorage.getItem('zwCoach_household') || '';
         cEl.value = localStorage.getItem('zwCoach_commonWaste') || '';
       } catch(e) {}
-      document.getElementById('zwBtnGenerate').addEventListener('click', () => { playSound('beep'); zwRender(); lucide.createIcons(); });
+      if (hEl.value.trim()) {
+        zwRender();
+      }
+      document.getElementById('zwBtnGenerate').addEventListener('click', () => { playSound('beep'); zwRender(); refreshIcons(); });
+      outEl.addEventListener('change', (e) => {
+        const idx = e.target.getAttribute && e.target.getAttribute('data-zw-check');
+        if (idx === null) return;
+        const set = zwLoadChecked();
+        if (e.target.checked) set.add(idx); else set.delete(idx);
+        zwSaveChecked(set);
+        zwRender();
+        playSound('beep');
+      });
+      outEl.addEventListener('click', (e) => {
+        if (e.target.id === 'zwResetChecks') {
+          zwSaveChecked(new Set());
+          zwRender();
+          showToast('已重置本週檢查清單');
+        }
+      });
       document.getElementById('zwBtnCopy').addEventListener('click', async () => {
         const h = hEl.value.trim();
         const cw = cEl.value.trim();
@@ -3130,7 +3676,7 @@
           await navigator.clipboard.writeText(text);
           playSound('success'); showToast('已複製建議（純文字）');
         } catch(e) {
-          showToast('複製失敗，請手動選取');
+          mpFallbackCopy(text, () => { playSound('success'); showToast('已複製建議（純文字）'); });
         }
       });
     })();
@@ -3348,8 +3894,16 @@
 
       async start() {
         this.init();
-        if (this.ctx.state === 'suspended') await this.ctx.resume();
         this.playing = true;
+        updateMusicBtn();
+        try {
+          if (this.ctx.state === 'suspended') await this.ctx.resume();
+        } catch (e) {
+          this.playing = false;
+          updateMusicBtn();
+          return;
+        }
+        if (!this.playing) return;
         const t = this.ctx.currentTime;
         this.master.gain.cancelScheduledValues(t);
         this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.0001), t);
@@ -3377,6 +3931,8 @@
       restart() { this.stopPad(); this.lastIdx = 3; this.startPad(); }
     };
 
+    window.zwBgMusic = music;
+
     function updateMusicBtn() {
       const btn = document.getElementById('btnBgMusic');
       if (!btn) return;
@@ -3395,13 +3951,16 @@
 
       document.getElementById('cuisineThemeSelect').addEventListener('change', e => applyTheme(e.target.value));
       document.getElementById('btnBgMusic').addEventListener('click', () => {
-        if (music.playing) music.stop(); else music.start();
-        try { localStorage.setItem(MUSIC_KEY, String(music.playing)); } catch (e) {}
+        const nextPlaying = !music.playing;
+        try { localStorage.setItem(MUSIC_KEY, String(nextPlaying)); } catch (e) {}
+        if (nextPlaying) music.start(); else music.stop();
       });
 
-      // 瀏覽器規定需使用者互動後才能播放：若上次有開音樂，於第一次點擊頁面時自動續播
+      // 瀏覽器規定需使用者互動後才能播放：若上次有開音樂且未靜音，於第一次點擊頁面時自動續播
       let wantMusic = false;
-      try { wantMusic = localStorage.getItem(MUSIC_KEY) === 'true'; } catch (e) {}
+      try {
+        wantMusic = localStorage.getItem(MUSIC_KEY) === 'true' && localStorage.getItem('zerowaste_sound_muted') !== 'true';
+      } catch (e) {}
       if (wantMusic) {
         const resume = ev => {
           if (ev.target.closest && ev.target.closest('#btnBgMusic')) return;
