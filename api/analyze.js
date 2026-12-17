@@ -5,6 +5,7 @@ const MAX_LIMIT = Number(process.env.MAX_ANALYZE_LIMIT) || 25;
 // 允許的網域清單（防止別人從外部網站盜打你的 API）
 const ALLOWED_ORIGINS = [
   'https://teamworkgogogo.vercel.app',
+  'https://teamworkgogogo-6ttq.vercel.app',
   // 本機測試時可暫時取消註解：
   // 'http://localhost:3000',
 ];
