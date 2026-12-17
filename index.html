@@ -1895,7 +1895,7 @@
        ===================================================================== */
     const DEMO_NOTICE = '課堂示範模式：辨識結果、評分與減碳數字為模擬資料，僅供教學演示，非真實 AI 辨識或碳足跡核算。';
     const AI_NOTICE = '「Gemini 照片分析」為 AI 實際辨識結果，可能有誤；其餘標籤、評分、減碳數字與食譜仍為模擬資料，僅供教學演示。';
-    const AI_TIMEOUT_MS = 45000;
+    const AI_TIMEOUT_MS = 75000;
     let aiAbortController = null;
 
     function resetAiAnalysis() {
@@ -1948,7 +1948,7 @@
       const textEl = document.getElementById('aiAnalysisText');
       document.getElementById('aiAnalysisCard').classList.remove('hidden');
       statusEl.textContent = '分析中…';
-      textEl.textContent = '正在將照片交給 Gemini 辨識，通常需要幾秒鐘。';
+      textEl.textContent = '正在將照片交給 Gemini 辨識，可能需要數秒至一分鐘，請稍候。';
       lucide.createIcons();
 
       const timeout = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
