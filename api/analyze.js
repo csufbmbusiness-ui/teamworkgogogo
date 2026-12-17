@@ -2,7 +2,7 @@
 let totalAnalyzedCount = 0;
 const MAX_LIMIT = Number(process.env.MAX_ANALYZE_LIMIT) || 25;
 // Gemini 2.5 系列已不開放給新專案；需要更換模型時可設定環境變數 GEMINI_MODEL
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 // 允許的網域清單（防止別人從外部網站盜打你的 API）
 const ALLOWED_ORIGINS = [
@@ -70,7 +70,7 @@ export default async function handler(req, res) {
 1. 辨識出圖片中有哪些食材或邊角料
 2. 提供 2～3 個具體的「零浪費轉化」料理或保存建議
 3. 簡短說明這樣做能減少哪些廚餘浪費
-請用繁體中文、條列式清楚回覆。`;
+請用繁體中文（台灣用語）條列回覆，全文不超過 300 字；每個做法最多 2 句。直接列出重點，不要開場白、結語或表格。`;
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
