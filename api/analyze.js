@@ -1,6 +1,8 @@
 // 全域計數器（若未來需要跨重啟絕對精準，可改用 Upstash Redis）
 let totalAnalyzedCount = 0;
 const MAX_LIMIT = Number(process.env.MAX_ANALYZE_LIMIT) || 25;
+// Gemini 2.5 系列已不開放給新專案；需要更換模型時可設定環境變數 GEMINI_MODEL
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 
 // 允許的網域清單（防止別人從外部網站盜打你的 API）
 const ALLOWED_ORIGINS = [
@@ -71,7 +73,7 @@ export default async function handler(req, res) {
 請用繁體中文、條列式清楚回覆。`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -94,6 +96,9 @@ export default async function handler(req, res) {
     );
 
     if (!response.ok) {
+      // 詳細原因只寫進 Vercel Logs，方便排查
+      const detail = await response.json().catch(() => ({}));
+      console.error('Gemini API error', response.status, GEMINI_MODEL, detail.error?.status, String(detail.error?.message || '').slice(0, 300));
       // 不把詳細 API 錯誤洩漏給前端，避免暴露敏感資訊
       return res.status(502).json({ error: 'AI 分析服務暫時忙碌，請稍後再試。' });
     }
